@@ -79,8 +79,8 @@ nothing matches. Never do this for a fork:
 its branch name can match a different branch here. If the branch lookup
 returns a `SKIPPED` build, say nothing was tested for that pull request.
 
-An error with the code `GIT_PROVIDER_UNAVAILABLE` means the git provider did
-not answer. It does not mean the pull request is missing. Say so and suggest
+An error saying Chromatic could not get an answer from the git provider means
+just that. It does not mean the pull request is missing. Say so and suggest
 trying again later. If the pull request comes from this repository, not a
 fork, you can go back to step 3 with its branch meanwhile, skipping step 4.
 
