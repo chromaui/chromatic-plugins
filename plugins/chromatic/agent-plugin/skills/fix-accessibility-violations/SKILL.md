@@ -61,31 +61,41 @@ follow it, then come back here. A project token (what the CLI and CI
 authenticate with) is not a project id, and the tool refuses it.
 
 A build has not finished while its status is `ANNOUNCED`, `PUBLISHED`,
-`PREPARED` or `IN_PROGRESS`. The accessibility tools then answer that its tests
-are not available yet. On this first lookup, say so and stop rather than
-working from a partial picture. `PENDING` is a finished build with changes
+`PREPARED` or `IN_PROGRESS`. For `ANNOUNCED` and `PUBLISHED`, the accessibility
+tools answer that its tests are not available yet. For `PREPARED` and
+`IN_PROGRESS`, they answer with only the tests finished so far. On this first
+lookup, say the build is still running and stop rather than working from a
+partial picture. `PENDING` is a finished build with changes
 waiting for review, so carry on. If `isSuperseded` is true, a newer build
 exists and the violations may already be gone.
 
 ### Step 2: List what changed
 
-Call `chromatic_list_accessibility_changes` with the build id. This returns the
-stories whose accessibility results changed in this build, improvements
-included — a story whose violations went down needs no work.
+Call `chromatic_list_accessibility_changes` with the build id. In `changes`, it
+returns the stories whose accessibility results changed in this build,
+improvements included — a story whose violations went down needs no work. It
+also returns `acceptedViolations`, described below. Each entry in both lists is
+one test: a story in one mode, named in `mode`. A story tested in several modes
+can appear once per mode.
 
 If the result says `truncated`, the scan stopped early; call again with `after`
 set to `nextCursor` before concluding anything about the build.
 
-Fix regressions, not the whole backlog. A violation accepted in a prior review
-is out of scope unless the user asks for it. The listing reports those stories
-apart from `changes`, in `acceptedViolations`, with a count per rule. A build
-with no changes and some accepted violations is not clean, so say they are
-there. The list stops at 50 stories; `acceptedStoryCount` is the full number. If
-the user asks about one of them, `chromatic_get_accessibility_diff` in step 3
-returns its selectors.
+Fix regressions, not the whole backlog. An accepted violation is one already in
+the story's baseline. That does not mean anyone reviewed it: a first build or
+`--auto-accept-changes` can put a violation in the baseline with no review.
+Accepted violations are out of scope unless the user asks for them. The listing
+reports them apart from `changes`, in `acceptedViolations`, with a count per
+rule. A build with no changes and some accepted violations is not clean, so say
+they are there. For this scan, `acceptedViolations` stops at 50 entries;
+`acceptedStoryCount` is the full number found. When the list stops short,
+`note` gives a `chromatic_query` query that finds the rest; run it if the user
+asks about those stories. If the user asks about one story,
+`chromatic_get_accessibility_diff` in step 3 returns its selectors.
 
-Each story carries its review status. A story marked `ACCEPTED` was already
-signed off by a reviewer in this build, regressions included. On a story's
+Each entry carries its review status. An entry marked `ACCEPTED` was already
+accepted in this build, by a reviewer or automatically (for example with
+`--auto-accept-changes`), regressions included. On a story's
 first snapshot every violation counts as a regression, so this is common. Ask
 the user before fixing an accepted story.
 
@@ -98,8 +108,8 @@ a test id, which this tool does not accept; skip that entry or open its
 
 The diff lists every rule with a violation, changed or not. Each rule
 separates regression, resolved, and accepted selectors. Fix the regressions.
-Accepted selectors were acknowledged in a prior review; leave them unless
-asked.
+Accepted selectors are already in the baseline, which does not mean anyone
+reviewed them; leave them unless asked.
 
 What an answer with no rules means depends on the rendering:
 
