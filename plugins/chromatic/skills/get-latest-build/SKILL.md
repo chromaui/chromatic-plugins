@@ -1,7 +1,6 @@
 ---
 name: get-latest-build
 description: Reports the latest Chromatic build for this repository's project, on the current branch unless another branch or a pull request is named. Use when the user asks what Chromatic thinks of their branch or pull request, whether the build passed or is still running, for the build id the accessibility tools need, or right after a push to see whether Chromatic has built the new commit.
-argument-hint: "[branch or pull request number]"
 ---
 
 # Latest Chromatic build
@@ -50,23 +49,40 @@ query PullRequestBuild($projectId: ID!, $number: Int!) {
       ... on CompletedBuild {
         webUrl
         result
-        testCount
-        pendingCount: testCount(statuses: [PENDING])
+        changeCount: testCount(results: [CHANGED, ADDED])
+        pendingCount: testCount(statuses: [PENDING], reviewable: true)
       }
     }
   }
 }
 ```
 
-It finds builds from forks too, where `branch` reads `owner:branch`.
+`chromatic_query` allows one alias per query besides count names such as
+`pendingCount`. `changeCount` is that one alias, so do not add another.
 
-Null means the pull request has no build or the number does not exist. It is
-always null on Azure DevOps. Say that plainly and do not report a build from
-another branch as this pull request's. If you know the pull request's branch,
-go back to step 3 with it.
+It never returns a `SKIPPED` build. For a pull request from a fork in another
+account, it finds builds whose `branch` reads `owner:branch`.
 
-An error means Chromatic could not ask the git provider, not that the pull
-request is missing. Say so, and use the branch if you know it.
+Null means one of these:
+
+- The pull request does not exist.
+- It has no build, or only `SKIPPED` builds.
+- It comes from a fork that was deleted, that Chromatic cannot read, or that is
+  in the same account as this repository.
+- The project is on Azure DevOps or is not linked to a repository. Then it is
+  always null.
+
+Say that plainly, and do not report a build from another branch as this pull
+request's. If the pull request comes from this repository, not a fork, and you
+know its branch, go back to step 3 with that branch, and skip step 4 if
+nothing matches. Never do this for a fork:
+its branch name can match a different branch here. If the branch lookup
+returns a `SKIPPED` build, say nothing was tested for that pull request.
+
+An error with the code `GIT_PROVIDER_UNAVAILABLE` means the git provider did
+not answer. It does not mean the pull request is missing. Say so and suggest
+trying again later. If the pull request comes from this repository, not a
+fork, you can go back to step 3 with its branch meanwhile, skipping step 4.
 
 In step 6, compare against the pull request's head commit, not `HEAD`, unless
 its branch is checked out.
