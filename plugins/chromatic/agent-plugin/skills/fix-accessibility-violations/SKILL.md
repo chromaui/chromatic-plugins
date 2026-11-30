@@ -82,8 +82,9 @@ If the result says `truncated`, the scan stopped early; call again with `after`
 set to `nextCursor` before concluding anything about the build.
 
 Fix regressions, not the whole backlog. An accepted violation is one already in
-the story's baseline. That does not mean anyone reviewed it: a first build or
-`--auto-accept-changes` can put a violation in the baseline with no review.
+the story's baseline. That does not mean anyone reviewed it: a first build,
+turning accessibility tests on, or `--auto-accept-changes` can put a violation
+in the baseline with no review.
 Accepted violations are out of scope unless the user asks for them. The listing
 reports them apart from `changes`, in `acceptedViolations`, with a count per
 rule. A build with no changes and some accepted violations is not clean, so say
