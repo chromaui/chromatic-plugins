@@ -5,7 +5,8 @@ description: Reports the latest Chromatic build for this repository's project, o
 
 # Latest Chromatic build
 
-Answer "what is the state of my branch on Chromatic?" with one tool call.
+Answer "what is the state of my branch or pull request on Chromatic?" in as few
+tool calls as it takes, usually one.
 
 ## Steps
 
@@ -21,7 +22,8 @@ Answer "what is the state of my branch on Chromatic?" with one tool call.
 4. If no build matches, call again without `branches`, say plainly that the
    branch has no build yet, and report the project's latest build instead.
 5. Report the build number, status, result, the branch and commit it was built
-   from, the change and awaiting-review counts, and `webUrl`. If
+   from, the change and awaiting-review counts, and `webUrl`. A build that has
+   not started yet has no `webUrl`: say it is still starting. If
    `isSuperseded` is true, say a newer build exists. If the build is still in
    progress, say so rather than reading results into it.
 6. Compare the build's `commit` with `git rev-parse HEAD`. If they differ,
