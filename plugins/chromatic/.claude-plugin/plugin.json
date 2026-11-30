@@ -3,7 +3,7 @@
   "name": "chromatic",
   "displayName": "Chromatic",
   "description": "Chromatic visual testing integration. Review visual changes, fix broken and flaky stories, check a branch is ready to merge, fix accessibility violations, and ask the Chromatic API anything else.",
-  "version": "0.6.1",
+  "version": "0.9.1",
   "author": {
     "name": "Chromatic",
     "email": "support@chromatic.com"
@@ -16,6 +16,7 @@
   "supportUrl": "https://www.chromatic.com/docs/support",
   "privacyPolicyUrl": "https://www.chromatic.com/docs/privacy-policy",
   "termsOfServiceUrl": "https://www.chromatic.com/docs/terms-of-service",
+  "skills": "./agent-plugin/skills/",
   "hooks": "./hooks/claude-code.json",
   "keywords": ["chromatic", "storybook", "visual-testing", "visual-review", "accessibility", "a11y", "axe", "graphql", "mcp"]
 }
