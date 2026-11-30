@@ -108,7 +108,7 @@ builds unattended.
    go-ahead such as "go ahead" or "ship it", a yes to an earlier build, or
    one given to another skill does not.
 
-2. **Run it.** Show the user the exact command first. For example, for a
+2. **Run it.** Run the command the user approved. For example, for a
    script `chromatic --exit-zero-on-changes`:
 
    ```
