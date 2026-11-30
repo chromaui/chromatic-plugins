@@ -20,12 +20,12 @@ Answer "what is the state of my branch on Chromatic?", usually with one tool cal
    Tests addon, a local build, add `localBuilds: "only"`. For their own local
    builds, pass their `git config user.email` as `localBuildAuthorEmail`
    instead: CI builds still count, so a newer CI build can come back.
-4. If no build matches and the answer says local builds were left out, call
-   again with `branches` and with `localBuildAuthorEmail` set to the user's
-   `git config user.email`. A build found this way is their local build: say
-   so. If there is still none, call again without `branches`, say plainly
-   that the branch has no build yet, and report the project's latest build
-   instead.
+4. If no build matches and the answer says local builds were left out,
+   follow that hint first: call again with `branches` and `localBuilds` set to
+   `"include"`. A build found this way is a local build from the Visual Tests
+   addon, maybe a teammate's: say so. If there is still none, call again
+   without `branches`, say plainly that the branch has no build yet, and
+   report the project's latest build instead.
 5. Report the build number, status, result, the branch and commit it was built
    from, the change and awaiting-review counts, and `webUrl`. If
    `isSuperseded` is true, say a newer build exists. If the build is still in
