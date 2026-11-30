@@ -89,7 +89,7 @@ Accepted violations are out of scope unless the user asks for them. The listing
 reports them apart from `changes`, in `acceptedViolations`, with a count per
 rule. A build with no changes and some accepted violations is not clean, so say
 they are there. For this scan, `acceptedViolations` stops at 50 entries;
-`acceptedStoryCount` is the full number found. When the list stops short,
+`acceptedTestCount` is the full number found. When the list stops short,
 `note` gives a `chromatic_query` query that finds the rest; run it if the user
 asks about those stories. If the user asks about one story,
 `chromatic_get_accessibility_diff` in step 3 returns its selectors.
