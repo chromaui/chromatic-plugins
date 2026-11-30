@@ -3,7 +3,7 @@
 // simple YAML, so each top-level key is a line that starts at column 0, and
 // the indented lines under it are its folded text or, for metadata, its map.
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 const root = process.argv[2];
 const allowed = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
@@ -56,8 +56,12 @@ for (const dir of readdirSync(root, { withFileTypes: true })) {
   for (const link of text.matchAll(/\]\(([^)#\s]+)/g)) {
     const target = link[1];
     if (/^[a-z]+:/.test(target)) continue;
-    if (target.startsWith('/') || target.startsWith('../')) errors.push(`${file}: "${target}" points outside the skill's folder`);
-    else if (!existsSync(join(root, dir.name, target))) errors.push(`${file}: "${target}" does not exist`);
+    // Resolve first, so a link such as ./../other-skill/file.md cannot slip
+    // past a prefix check. A file named ..notes.md stays inside.
+    const skillDir = resolve(root, dir.name);
+    const rel = relative(skillDir, resolve(skillDir, target));
+    if (target.startsWith('/') || rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) errors.push(`${file}: "${target}" points outside the skill's folder`);
+    else if (!existsSync(join(skillDir, rel))) errors.push(`${file}: "${target}" does not exist`);
   }
 }
 
