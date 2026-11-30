@@ -27,7 +27,7 @@ A11y progress:
 The `chromatic_*` tools are always listed; the server does not hide them by
 scope. A call beyond the token's grant fails with a 403 challenge whose
 `WWW-Authenticate` header names the missing scope. `chromatic_get_latest_build`
-needs `project:read`; `chromatic_list_accessibility_changes` and
+and `chromatic_wait_for_build` need `project:read`; `chromatic_list_accessibility_changes` and
 `chromatic_get_accessibility_diff` need `build:read`.
 
 When a call is refused for scope, report the scope the challenge names and
@@ -145,13 +145,13 @@ upstream, such as a branch with an open pull request: commit the fix and push
 it without asking. On the default branch, ask before pushing.
 
 Right after your own push the new build is `IN_PROGRESS`. That is expected,
-not a reason to stop. Call `chromatic_wait_for_build` with the branch and your
-commit, and call it again for as long as it says to: the tool does the waiting,
+not a reason to stop. Call `chromatic_wait_for_build` with `projectId`, the branch
+and your commit, and call it again for as long as it says to: the tool does the waiting,
 so no `sleep` is needed. Do not end the turn and ask the user to tell you when
 the build is done.
 
-When the build has finished, call `chromatic_get_accessibility_diff` for the same story on the new build id. The
-fix took when the rule shows no regressions and the selectors you fixed are
+When the build has finished, call `chromatic_get_accessibility_diff` for the
+same story on the new build id. The fix took when the rule shows no regressions and the selectors you fixed are
 listed as resolved. The story may still appear in
 `chromatic_list_accessibility_changes` with a negative net count: that listing
 includes improvements, and an improvement is what a fix looks like.
