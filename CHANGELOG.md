@@ -3,6 +3,42 @@
 All notable changes to the Chromatic plugins. Versions follow semver; the
 version in `.claude-plugin/plugin.json` is the one installed users see.
 
+## 0.9.1
+
+### Patch Changes
+
+- 60bf345: After a push or a new pull request in a repository with no chromatic.config.json, the hook now tells the agent to say nothing about Chromatic, instead of leaving it to report that there is no build to check.
+
+## 0.9.0
+
+### Minor Changes
+
+- b1b8cc4: The Claude Code hooks are now prompt hooks, which the Claude plugin directory accepts from any organization. After a push or a new pull request, a hook still tells the agent to check the Chromatic build. The session start reminder and the background build watcher are gone, because prompt hooks cannot run on session start or wait in the background.
+
+## 0.8.2
+
+### Patch Changes
+
+- f78f09c: The review skill no longer treats "accept the changes" as a go-ahead for changes it judged to be regressions. It names the build, the tests it would accept and the ones it would leave, and asks before changing anything.
+
+## 0.8.1
+
+### Patch Changes
+
+- 92cea02: The OpenAI listing declares that the plugin sells nothing.
+
+## 0.8.0
+
+### Minor Changes
+
+- a50c9b0: Cursor can now install the plugin and sign in. Cursor reads the same skills as Codex from `plugins/chromatic/agent-plugin`, and its own manifest gives it the client ID it needs to log in to Chromatic. Nothing changes for Claude Code or Codex.
+
+## 0.7.0
+
+### Minor Changes
+
+- 0427f47: Codex now installs the plugin from `plugins/chromatic/agent-plugin`, a package in the open [Agent Plugins](https://agent-plugins.org) format that other agents can install too. It holds the skills, the MCP server and the icon, and no hooks. Claude Code reads the same skills from it and keeps its hooks beside it. Nothing changes for Claude Code users; Codex users get the new location with `codex plugin marketplace upgrade chromatic`.
+
 ## 0.6.1
 
 ### Patch Changes
