@@ -54,9 +54,8 @@ the file so nobody is asked again.
      `https://www.chromatic.com/builds?appId=5d67dc0374b2e300209c41e7`;
    - the id itself, from the project's Manage page.
 
-   The id is 24 hex characters. Do not guess it, and do not accept a project
-   token in its place: the token is what the CLI and CI authenticate with, and
-   the tools refuse it.
+   The id is 24 hex characters. Do not guess it, and do not accept any other
+   value in its place: the tools refuse it.
 5. Write the id to `chromatic.config.json` at the repository root, keeping any
    other settings the file already has:
 
