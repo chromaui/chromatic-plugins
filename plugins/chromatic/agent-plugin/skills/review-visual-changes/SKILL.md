@@ -98,11 +98,10 @@ about 1,000 characters, so ask for one story per call; a query for many
 stories with their images fills the conversation, and can be refused as too
 large.
 
-- Download each image you need with its own command, into a temporary
-  directory:
-  `curl -sS --create-dirs -o <tmp>/chromatic-review/<story>-<mode>-diff.png "<imageUrl>"`.
-  One `curl` per image, not a loop, so each one is a command the person has
-  already allowed. The URLs are signed and expire; fetch them now, and never
+- Save each image you need to a temporary directory, as
+  `<tmp>/chromatic-review/<story>-<mode>-diff.png`. Fetch one image per
+  command, not in a loop, so each one is a command the person has already
+  allowed. The URLs are signed and expire; fetch them now, and never
   paste one into a pull request, an issue or a page you publish.
 - Look at `diffImage` (the changed pixels) and `focusImage` (the changed
   region) first. Look at `baseCapture` and `headCapture` when the diff does

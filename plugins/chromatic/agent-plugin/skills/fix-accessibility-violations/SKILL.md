@@ -57,8 +57,7 @@ derive one from the repository name. Ask the user for a link to the project in
 the Chromatic web app (every project URL carries the id as `appId=`) or for the
 id from the project's Manage page, then write `chromatic.config.json` so the
 next run finds it. The `connect-project` skill is that exact procedure;
-follow it, then come back here. A project token (what the CLI and CI
-authenticate with) is not a project id, and the tool refuses it.
+follow it, then come back here.
 
 **Check the project type.** Chromatic runs accessibility tests only on
 Storybook projects. If you have not already, ask `chromatic_query` for
