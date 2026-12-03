@@ -3,6 +3,19 @@
 All notable changes to the Chromatic plugins. Versions follow semver; the
 version in `.claude-plugin/plugin.json` is the one installed users see.
 
+## 0.10.0
+
+### Minor Changes
+
+- 3e24fad: The plugin now follows the Agent Skills and Agent Plugins 1.0.0 specifications. Skills carry only the frontmatter the Agent Skills spec defines, so `run-build` no longer sets `disable-model-invocation`: Claude Code and Cursor may now pick it, but its description limits it to explicit requests, and it runs a build only after the user says yes to the exact command shown. Codex keeps it explicit-only through its `agents/openai.yaml`. Skills name `query-chromatic` recipes by their headings instead of linking into another skill's folder, and `check-merge-readiness` offers a build rather than starting one. Cursor's manifest and MCP config moved out of the portable package to `plugins/chromatic/.cursor-plugin`, beside the Claude Code manifest, so the only client-specific files left in the package are the per-skill Codex metadata Agent Skills allows. CI now checks every skill against the Agent Skills spec.
+
+## 0.9.2
+
+### Patch Changes
+
+- 6683c7d: Skills now follow the repository's own Chromatic settings and the user's role. `run-build` reads the config file and `chromatic` script the CLI will use, shows the exact command before running it, no longer pairs a narrow scope with TurboSnap in a way the CLI refuses, warns about settings that auto-accept changes or change the exit code, and asks before building when the user's role cannot start builds. `get-latest-build` and `check-merge-readiness` no longer link skipped builds and report the last build that ran instead. The accessibility skills say accessibility tests are only available on Storybook projects instead of suggesting they be turned on.
+- 58fad90: In Claude Code, after a push or a new pull request, the agent stops looking for a Chromatic build when GitHub shows none is coming: a label that skips Chromatic, or a Chromatic check that was skipped, cancelled or failed. It no longer says a build is running when none has started. A normal push still waits for its build. The `get-latest-build` and `review-visual-changes` skills check the same way, in every agent.
+
 ## 0.9.1
 
 ### Patch Changes
