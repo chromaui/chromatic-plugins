@@ -35,8 +35,9 @@ user the test's `webUrl` to do it in Chromatic.
 Flaky stories:
 - [ ] 1. List the quarantined stories
 - [ ] 2. List what the latest build ignored
-- [ ] 3. Find the cause
-- [ ] 4. Fix and report
+- [ ] 3. Read how each unstable test was captured
+- [ ] 4. Find the cause in the code
+- [ ] 5. Fix and report
 ```
 
 ### 1. List the quarantined stories
@@ -67,11 +68,33 @@ Find the latest build on the default branch (read the branch from
 - `QUARANTINE`: covered by step 1.
 - `MANUAL`: someone chose to ignore it. Leave these alone unless asked.
 
-### 3. Find the cause
+### 3. Read how each unstable test was captured
+
+Do this for every test Chromatic found unstable, before you read the code,
+even when you already suspect the cause. Run the "How one story was captured"
+recipe from the `query-chromatic` skill with its `storyId`, on the build that
+ignored it. Open that recipe rather than writing the query yourself: the trace
+is at `build` → `tests(storyId:)` → `visualComparisons` → `headCapture` →
+`links.trace`, and the API has no top-level `test` field.
+
+`links.trace` is a Playwright trace of the capture: what the page loaded, ran
+and looked like as it was captured. Always write the trace viewer link out in
+full in your reply, even though you cannot open the trace yourself: it is for
+the person to open, and it is safe to show them. The link is
+`https://trace.playwright.dev/?trace=` followed by the whole trace link,
+URL-encoded; put the test's `webUrl` beside it. Do not save it anywhere else,
+such as a file, page, pull request or issue, because it expires within hours.
+The recipe's "The trace link" section has the steps. When `links.trace` is
+null, the capture was not traced; give the test's `webUrl` instead.
+
+A `RESOURCES_FAILED_TO_LOAD` warning names a font or image that did not load
+in time, which is the remote-assets row in step 4.
+
+### 4. Find the cause in the code
 
 For each flaky story, find its file by searching the repository for the
-component name and story title, and read the story and the component. Look
-for the causes Chromatic's unstable-tests guide names:
+component name and story title, and read the story and the component. Look for
+the causes Chromatic's unstable-tests guide names:
 
 | In the code                                            | Fix                                                                                   |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -83,28 +106,24 @@ for the causes Chromatic's unstable-tests guide names:
 | Content that settles after render                      | Wait for it in a `play` function. A `chromatic.delay` hides the problem, not fixes it |
 | A region that is meant to change, such as a clock      | `chromatic: { ignoreSelectors: [...] }` for that element only                         |
 
-For each test Chromatic found unstable, run the "How one story was captured"
-recipe from the `query-chromatic` skill with its `storyId`, on the build that
-ignored it. `links.trace` is a Playwright trace of the capture: what the page
-loaded, ran and looked like as it was captured. Write out
-`https://trace.playwright.dev/?trace=` followed by the whole trace link,
-URL-encoded, with the test's `webUrl` beside it, in your reply only: the trace
-link is signed and expires soon, so never put it in a page, pull request or
-issue. The recipe's "The trace link" section has the steps. A
-`RESOURCES_FAILED_TO_LOAD` warning names a font or image that did not load in
-time, which is the remote-assets row above. When `links.trace` is null, the
-capture was not traced; give the test's `webUrl` instead.
-
 When neither the code nor the capture shows a cause, say so.
 
-### 4. Fix and report
+### 5. Fix and report
 
 Fix one story at a time, and show the edit before making it. Do not disable
 the story's snapshot or raise its diff threshold unless the user asks: that
 removes the coverage rather than the flake.
 
-Report, for each story: why it was hidden (quarantine or flake filter), the
-cause you found, the change you made or propose, its trace viewer link when
-it has a trace, and its `webUrl`. The fix is confirmed only by later builds
-where the story renders stably; offer the `run-build` skill for the changed
-stories.
+Report each story in this shape, every line filled in:
+
+```
+**<Component> / <Story>** (<mode>)
+- Hidden by: quarantine, or the flake filter on build <number>
+- Cause: <what makes it render differently>
+- Fix: <the change you made or propose>
+- Trace viewer: <the full trace viewer link from step 3, or "not traced">
+- Test: <webUrl>
+```
+
+The fix is confirmed only by later builds where the story renders stably;
+offer the `run-build` skill for the changed stories.

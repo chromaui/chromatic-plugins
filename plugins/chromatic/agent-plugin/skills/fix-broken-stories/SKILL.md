@@ -77,11 +77,13 @@ cause in the repository:
     took a screenshot. An interaction failure has one: read it to see what
     the `play` function found on the page.
   - `links.trace` is a Playwright trace zip, when the capture was traced.
-    Download it, or give it to the user. Write out
+    Download it, or give it to the user. Always write the trace viewer link
+    out in full in your reply, even though you cannot open the trace yourself:
+    it is for the person to open, and it is safe to show them. The link is
     `https://trace.playwright.dev/?trace=` followed by the whole trace link,
-    URL-encoded, with the test's `webUrl` beside it, in your reply only: the
-    trace link is signed and expires soon, so never put it in a page, pull
-    request or issue. The "How one story was captured" recipe from the
+    URL-encoded; put the test's `webUrl` beside it. Do not save it anywhere
+    else, such as a file, page, pull request or issue, because it expires
+    within hours. The "How one story was captured" recipe from the
     `query-chromatic` skill has the steps under "The trace link".
 
   If a link is null or does not download, say so, work from the error
