@@ -1,6 +1,6 @@
 ---
 name: fix-accessibility-violations
-description: Finds the accessibility violations a Chromatic build reported, fixes them in the component source, and verifies the fix on the next build. Use when a Chromatic build reports accessibility changes, when CI fails on a11y, or when the user asks which stories have accessibility violations or got worse, asks to fix axe or WCAG violations, or asks whether a pushed fix cleared them.
+description: Finds the accessibility violations a Chromatic build reported, fixes them in the component source, and verifies the fix on the next build. Use when a Chromatic build reports accessibility changes, when CI fails on accessibility (a11y), or when the user asks which stories have accessibility violations or got worse, asks to fix axe or WCAG violations, or asks whether a pushed fix cleared them. Not for the violations a whole branch or library still has; use reduce-accessibility-violations for those.
 ---
 
 # Fix accessibility violations
@@ -147,9 +147,16 @@ pass conditions, and a plausible-looking change that does not meet them leaves
 the violation in place while looking resolved. Do not invent a remedy for a rule
 you have not looked up.
 
-Never silence a violation by disabling the rule or adding an a11y ignore
-annotation unless the user explicitly asks for it. Suppression makes the report
-green while leaving the page unusable.
+Never silence a violation unless the user explicitly asks for it. Suppression
+makes the report green while leaving the page unusable. Do not add, and watch
+for already in the code, any of these:
+
+- `enabled: false` for the rule under `parameters.a11y.config.rules`
+- `globals.a11y.manual: true` (Storybook 8 and later)
+- the older `a11y` parameter that turns checks off, such as
+  `a11y: { disable: true }`
+- `chromatic: { disableSnapshot: true }`, which also turns off the story's
+  visual tests
 
 ### Step 5: Verify on the next build
 
