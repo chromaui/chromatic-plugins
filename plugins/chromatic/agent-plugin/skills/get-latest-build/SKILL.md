@@ -5,8 +5,8 @@ description: Reports the latest Chromatic build for this repository's project, o
 
 # Latest Chromatic build
 
-Answer "what is the state of my branch on Chromatic?" with one tool call,
-two if the branch has no build or its latest build was skipped.
+Answer "what is the state of my branch on Chromatic?", usually with one tool
+call, more if the branch has no CI build or its latest build was skipped.
 
 ## Steps
 
@@ -16,9 +16,16 @@ two if the branch has no build or its latest build was skipped.
 2. Pick the branch: the one the user named when invoking this skill, otherwise
    the output of `git branch --show-current`.
 3. Call `chromatic_get_latest_build` with `projectId` and `branches` set to
-   `[<branch>]`.
-4. If no build matches, call again without `branches`, say plainly that the
-   branch has no build yet, and report the project's latest build instead.
+   `[<branch>]`. When the user asks about a build from the Storybook Visual
+   Tests addon, a local build, add `localBuilds: "only"`. For their own local
+   builds, pass their `git config user.email` as `localBuildAuthorEmail`
+   instead: CI builds still count, so a newer CI build can come back.
+4. If no build matches and the answer says local builds were left out,
+   follow that hint first: call again with `branches` and `localBuilds` set to
+   `"include"`. A build found this way is a local build from the Visual Tests
+   addon, maybe a teammate's: say so. If there is still none, call again
+   without `branches`, say plainly that the branch has no build yet, and
+   report the project's latest build instead.
 5. Report the build number, status, result, the branch and commit it was built
    from, the change and awaiting-review counts, and `webUrl`. If
    `isSuperseded` is true, say a newer build exists. If the build is still in
@@ -28,13 +35,16 @@ two if the branch has no build or its latest build was skipped.
    skipped builds out of its build lists, so the link leads nowhere useful.
    Say it was skipped and tested nothing, then call
    `chromatic_get_latest_build` again with the same filters (keep `branches`
-   out if step 4 dropped it) and `statuses` set to `PASSED`, `PENDING`,
-   `ACCEPTED`, `DENIED` and `BROKEN`, the builds that produced results.
+   out if step 4 dropped it, and `localBuilds` in if step 4 added it) and
+   `statuses` set to `PASSED`, `PENDING`, `ACCEPTED`, `DENIED` and `BROKEN`,
+   the builds that produced results.
    Report that build, with its link, as the last one that ran. If none comes
    back, say no build on this branch has run yet.
 6. Compare the build's `commit` with `git rev-parse HEAD`; after a skipped
    build, compare the skipped build's commit, not the fallback's. If they
-   differ, say the build is for an older commit. Right after a push the new
+   differ, say the build is for an older commit. A local build can also
+   include changes that were never committed, so for one, a matching commit
+   does not prove it tested what is committed. Right after a push the new
    build may not exist yet: ask again in about 30 seconds. First ask GitHub
    whether one is coming, with `gh pr view --json labels,headRefOid` and
    `gh pr checks --json name,bucket`. A label that skips Chromatic, such as
