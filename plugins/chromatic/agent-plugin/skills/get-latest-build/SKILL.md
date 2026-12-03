@@ -1,7 +1,6 @@
 ---
 name: get-latest-build
 description: Reports the latest Chromatic build for this repository's project, on the current branch unless another is named. Use when the user asks what Chromatic thinks of their branch, whether the build passed or is still running, for the build id the accessibility tools need, or right after a push to see whether Chromatic has built the new commit.
-argument-hint: "[branch]"
 ---
 
 # Latest Chromatic build
@@ -46,7 +45,9 @@ two if the branch has no build or its latest build was skipped.
 Explain the status in one sentence, with what to do next, from
 [references/build-states.md](references/build-states.md).
 
-This reports the build, not its test results. For those, follow the skill the
-status points to, or the `fix-accessibility-violations` skill for
-accessibility. To look a build up by its number, use the `query-chromatic`
-skill.
+This reports the build, not its test results. When the person asked for
+more than the status, such as what the changes are, go on in the same turn
+with the skill the status points to: `review-visual-changes` for PENDING,
+`fix-broken-stories` for BROKEN, or the `fix-accessibility-violations` skill
+for accessibility. To look a build up by its number, use the
+`query-chromatic` skill.

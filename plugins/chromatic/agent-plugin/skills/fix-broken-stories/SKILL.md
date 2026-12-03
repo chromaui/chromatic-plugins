@@ -37,7 +37,7 @@ Broken stories:
 
 Call `chromatic_get_latest_build` for the current branch. For the project id
 and branch, follow the `get-latest-build` skill. When the user names a build
-number instead, use the build-by-number recipe in the `query-chromatic` skill ([recipes](../query-chromatic/references/recipes.md)).
+number instead, use the "Build by number" recipe in the `query-chromatic` skill.
 
 - `BROKEN`, or result `CAPTURE_ERROR`: continue.
 - `FAILED`, or result `SYSTEM_ERROR`: a Chromatic infrastructure error, not the
@@ -47,13 +47,14 @@ number instead, use the build-by-number recipe in the `query-chromatic` skill ([
 
 ### 2. List the broken tests
 
-Run the tests-by-status recipe from the `query-chromatic` skill ([recipes](../query-chromatic/references/recipes.md)) with
-`statuses: [BROKEN]`. Page until `hasNextPage` is false. The count is the
+Run the "Tests on a build, by status" recipe from the `query-chromatic` skill
+with `statuses: [BROKEN]`. Page until `hasNextPage` is false. The count is the
 number of story and mode pairs that failed, not the number of stories.
 
 ### 3. Group them by error kind
 
-For each distinct story, run the capture-error recipe with its `storyId`.
+For each distinct story, run the "Why a story failed to capture" recipe from the
+`query-chromatic` skill with its `storyId`.
 Use the recipe as written rather than a query of your own: besides the error,
 it reads the capture's `links`, which often show the cause.
 Group the results by `captureError.kind`. One cause usually breaks many
@@ -76,8 +77,11 @@ cause in the repository:
     took a screenshot. An interaction failure has one: read it to see what
     the `play` function found on the page.
   - `links.trace` is a Playwright trace zip, when the capture was traced.
-    Download it, or give the user
-    `https://trace.playwright.dev/?trace=<the link, URL-encoded>`.
+    Download it, or write out in your reply
+    `https://trace.playwright.dev/?trace=` followed by the whole trace link,
+    URL-encoded as the value of `trace=`, with the test's `webUrl` beside it
+    as the link that lasts. The trace link is signed and expires soon, so it
+    goes in the reply only, never in a pull request or issue.
 
   If a link is null or does not download, say so, work from the error
   fields, and point the user at the test's `webUrl` for the full report.
