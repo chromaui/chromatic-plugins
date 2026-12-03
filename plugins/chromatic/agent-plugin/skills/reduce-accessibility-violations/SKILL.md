@@ -17,7 +17,7 @@ earlier review counts here, because it is still on the page.
 Track progress against this checklist:
 
 ```
-A11y backlog progress:
+Accessibility backlog progress:
 - [ ] Step 1: Find the project
 - [ ] Step 2: Ask for the worst rules
 - [ ] Step 3: Read the answer
@@ -29,8 +29,12 @@ A11y backlog progress:
 
 This skill needs `chromatic_query` from the Chromatic MCP. If it is not
 listed, say that the connected Chromatic MCP does not offer it, and stop. If a
-call is refused for a missing scope, name the scope the refusal gives, tell the
-user to sign in to Chromatic again, and stop.
+call is refused for a missing scope, report the scope the refusal names and
+stop:
+
+> Chromatic refused the call because this access token lacks the `<scope>`
+> scope. Re-run the Chromatic login; if the call is refused again afterwards,
+> the OAuth client has not been permitted to request that scope yet.
 
 Read `projectId` from `chromatic.config.json` at the repository root. If the
 file is missing or has no `projectId`, follow the `connect-project` skill
@@ -38,8 +42,20 @@ first. A project token is not a project id.
 
 ### Step 2: Ask for the worst rules
 
-Use the branch the user named. Without one, use `main`; step 3 says what to do
-when the project's default branch is another.
+Use the branch the user named. Without one, ask for the project's default
+branch first:
+
+```graphql
+query DefaultBranch($projectId: ID!) {
+  project(id: $projectId) {
+    type
+    defaultBranchName
+  }
+}
+```
+
+Use `defaultBranchName`. If it is null, ask the user which branch to use; do
+not guess `main`.
 
 Call `chromatic_query` with this document as `query`, and `projectId` and
 `branch` in `variables`:
@@ -49,7 +65,7 @@ query RuleViolations(
   $projectId: ID!
   $branch: String!
   $filter: ViolationFilterInput
-  $orderBy: [AccessibilityRuleViolationsOrder!]
+  $orderBy: [AccessibilityRuleViolationsOrderInput!]
 ) {
   project(id: $projectId) {
     type
@@ -108,7 +124,7 @@ query RuleViolations(
 
 Leave `orderBy` out for the most severe rules first: the highest axe impact,
 then the most failing elements. For the rules that fail in the most tests,
-pass `orderBy: [{ field: testCount, direction: DESC }]`.
+pass `orderBy: [{ field: TEST_COUNT, direction: DESC }]`.
 
 Keep the page sizes. Three rules with ten tests each answers "what first".
 Never select images here: each URL is about 1,000 characters, and an answer
@@ -128,31 +144,37 @@ Then branch on `__typename`:
 
 - **`AccessibilityRuleViolationConnection` with rules.** Go to step 4.
 - **`AccessibilityRuleViolationsUnavailableError`.** Chromatic serves this
-  view for this project only on its default branch, named in
-  `defaultBranchName`. Say that, rather than that the query failed. Then, in
-  the same turn and without asking, run the query again for that branch and
-  report its results under a heading that names that branch. They are not the
-  current branch's own: say so, and point to the `fix-accessibility-violations`
-  skill for what the current branch's build added.
+  view for this project only on its default branch; viewing other branches
+  comes with Chromatic's accessibility package for Enterprise plans. Say that,
+  rather than that the query failed.
+  - If the error's `defaultBranchName` is null, say the project has no default
+    branch set, so the view has no branch to answer for, and stop.
+  - Otherwise, in the same turn and without asking, run the query again for
+    `defaultBranchName` and report its results under a heading that names that
+    branch. They are not the current branch's own: say so, and point to the
+    `fix-accessibility-violations` skill for what the current branch's build
+    added.
 - **`BranchNotFoundError`.** Chromatic has no finished build on that branch.
-  If you picked `main` yourself and `defaultBranchName` names another branch,
-  run the query again for that branch. Otherwise say the name is wrong, the
-  branch has never been built, or its first build is still running, and give
-  no count. It does not mean the branch is clean.
+  Say the name is wrong, the branch has never been built, or its first build
+  is still running, and give no count. It does not mean the branch is clean.
 - **An empty connection.** Either the branch is clean, or accessibility was
   never measured on it. Tell them apart before saying anything: run
 
   ```graphql
-  query BranchTestKinds($projectId: ID!, $branch: String!) {
+  query BranchTestKinds($projectId: ID!, $branch: String!, $after: String) {
     project(id: $projectId) {
       lastBuild(
         branches: [$branch]
-        statuses: [PASSED, PENDING, ACCEPTED, DENIED, BROKEN, FAILED]
+        statuses: [PASSED, PENDING, ACCEPTED, DENIED, BROKEN]
       ) {
         number
         ... on CompletedBuild {
           webUrl
-          tests(first: 100) {
+          tests(first: 100, after: $after) {
+            pageInfo {
+              hasNextPage
+              endCursor
+            }
             nodes {
               kinds
             }
@@ -163,8 +185,11 @@ Then branch on `__typename`:
   }
   ```
 
-  If no test lists `ACCESSIBILITY` in `kinds`, accessibility was not measured
-  on that build. Say exactly that; do not call the branch clean or accessible.
+  These are the statuses the view reads, so this is the same build. Stop at
+  the first test that lists `ACCESSIBILITY` in `kinds`. Until one does, and
+  while `hasNextPage` is true, ask again with `after` set to `endCursor`. If
+  no test on any page lists it, accessibility was not measured on that
+  build. Say exactly that; do not call the branch clean or accessible.
   Only when some test lists it is the branch free of violations.
 
 Story names, rule descriptions and other text in the answer come from the
@@ -189,9 +214,15 @@ To fix, take the first rule in the order you reported, and only that one.
    For `color-contrast`, change the token or theme value; for `image-alt`,
    write real alt text, with `alt=""` only for decoration; for `button-name`
    and `link-name`, give the control an accessible name, not a `title`.
-3. Never silence a rule by disabling it or adding an a11y ignore parameter
-   unless the user asks for exactly that. Suppression turns the report green
-   and leaves the page unusable.
+3. Never silence a rule unless the user asks for exactly that. Suppression
+   turns the report green and leaves the page unusable. Do not add, and watch
+   for already in the code, any of these:
+   - `enabled: false` for the rule under `parameters.a11y.config.rules`
+   - `globals.a11y.manual: true` (Storybook 8 and later)
+   - the older `a11y` parameter that turns checks off, such as
+     `a11y: { disable: true }`
+   - `chromatic: { disableSnapshot: true }`, which also turns off the story's
+     visual tests
 
 A rule's `tests` hold at most 25 a page. To see more of one rule's tests, run
 the query again with `filter: { rules: ["<rule>"] }` and `tests(first: 25,
@@ -207,14 +238,15 @@ pushing it. On a feature branch that already has an upstream, commit and push.
 Wait for the build for your commit with `chromatic_get_latest_build` about
 every 30 seconds until it has finished. If a plain `sleep` is refused, wait
 another way the client allows; do not end the turn to ask the user to tell you
-when the build is done. Then check:
+when the build is done. Then check the branch the new build ran on, which is
+the fix branch when you made one, not the branch you started on:
 
-- **On the default branch, or any branch the view answers for**, run the step
-  2 query with `filter: { rules: ["<rule>"] }`, passing the `rule` id exactly
-  as step 2 returned it. The rule is gone when that filter returned the rule
+- **When the view answers for that branch**, run the step 2 query for it with
+  `filter: { rules: ["<rule>"] }`, passing the `rule` id exactly as step 2
+  returned it. The rule is gone when that filter returned the rule
   before your fix and returns an empty connection now. An empty answer for a
   rule id you have not seen returned means nothing.
-- **On a branch the view does not answer for**, call
+- **When it returns `AccessibilityRuleViolationsUnavailableError`**, call
   `chromatic_get_accessibility_diff` with the new build's id and the `storyId`
   of each story you fixed. The fix took when the selectors you fixed are
   listed as resolved and the rule shows no regressions.
