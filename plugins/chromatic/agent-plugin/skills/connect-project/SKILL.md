@@ -70,15 +70,14 @@ the file so nobody is asked again.
    is the committed form the repository is expected to carry.
 6. Tell the user the file is ready to commit, and report the id so the tool
    call that needed it can go ahead.
-7. Offer, in the same reply, to add a Chromatic section to the repository's
-   agent instructions. Ask first and write nothing until the user says yes.
-   - The file is `AGENTS.md` at the repository root if it exists, otherwise
-     `CLAUDE.md` if that exists. With neither, offer to create `AGENTS.md`.
-   - If that file already mentions Chromatic, skip the offer.
-   - Paste this text into the offer as a fenced markdown block, copied
-     exactly: do not summarise or reword it. The user sees what would be
-     added, and every agent suggests the same lines. Append it at the end of
-     the file when the user agrees:
+7. Pick the file: `AGENTS.md` at the repository root if it exists, otherwise
+   `CLAUDE.md` if that exists, otherwise a new `AGENTS.md`. Unless that file
+   already mentions Chromatic, the reply has two parts: the result of steps 5
+   and 6 in a few lines, then this note as a fenced markdown block, copied
+   exactly, followed by the question "Add this to <file>?". The person
+   approves the lines themselves, so show them; a description of the note is
+   not the offer. Write nothing until they say yes, then append it at the end
+   of the file.
 
      ```markdown
      ## Chromatic

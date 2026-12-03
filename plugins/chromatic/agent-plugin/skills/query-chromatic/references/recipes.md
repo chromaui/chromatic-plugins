@@ -240,8 +240,9 @@ query CaptureError($buildId: ID!, $storyId: String!) {
 
 ## The visual change on one story
 
-Image URLs are signed and expire. Fetch them when you need them rather than
-storing them.
+Image URLs are signed and expire. Download the images you need together, in
+one command, with a tool you have, and open the downloaded files; do not try
+to open a URL itself. Keep the files, not the URLs.
 
 ```graphql
 query VisualChange($buildId: ID!, $storyId: String!) {
