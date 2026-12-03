@@ -75,14 +75,16 @@ the file so nobody is asked again.
    - The file is `AGENTS.md` at the repository root if it exists, otherwise
      `CLAUDE.md` if that exists. With neither, offer to create `AGENTS.md`.
    - If that file already mentions Chromatic, skip the offer.
-   - Show this text in the offer, word for word, so the user sees what would
-     be added and every agent suggests the same lines. Append it at the end
-     of the file when the user agrees:
+   - Paste this text into the offer as a fenced markdown block, copied
+     exactly: do not summarise or reword it. The user sees what would be
+     added, and every agent suggests the same lines. Append it at the end of
+     the file when the user agrees:
 
      ```markdown
      ## Chromatic
 
      This repository is tested by Chromatic. After pushing UI changes, check the Chromatic build for that commit, and before saying a branch can merge, check it is ready in Chromatic.
+     When changes wait for review, run the review-visual-changes skill and show them to the person.
      If the Chromatic tools are missing, tell the person to sign in to the Chromatic MCP.
      ```
 

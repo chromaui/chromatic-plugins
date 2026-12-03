@@ -25,7 +25,7 @@ A11y progress:
 ### Step 0: Know what a scope refusal looks like
 
 The `chromatic_*` tools are always listed; the server does not hide them by
-scope. A call beyond the token's grant fails with a 403 challenge whose
+scope. A call beyond what the login grants fails with a 403 challenge whose
 `WWW-Authenticate` header names the missing scope. `chromatic_get_latest_build`
 needs `project:read`; `chromatic_list_accessibility_changes` and
 `chromatic_get_accessibility_diff` need `build:read`.
@@ -33,7 +33,7 @@ needs `project:read`; `chromatic_list_accessibility_changes` and
 When a call is refused for scope, report the scope the challenge names and
 stop:
 
-> Chromatic refused the call because this access token lacks the `build:read`
+> Chromatic refused the call because your Chromatic login lacks the `build:read`
 > scope. Re-run the Chromatic login; if the call is refused again afterwards,
 > the OAuth client has not been permitted to request that scope yet.
 
@@ -57,8 +57,7 @@ derive one from the repository name. Ask the user for a link to the project in
 the Chromatic web app (every project URL carries the id as `appId=`) or for the
 id from the project's Manage page, then write `chromatic.config.json` so the
 next run finds it. The `connect-project` skill is that exact procedure;
-follow it, then come back here. A project token (what the CLI and CI
-authenticate with) is not a project id, and the tool refuses it.
+follow it, then come back here.
 
 **Check the project type.** Chromatic runs accessibility tests only on
 Storybook projects. If you have not already, ask `chromatic_query` for
