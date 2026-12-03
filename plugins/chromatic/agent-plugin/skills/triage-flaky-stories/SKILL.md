@@ -84,14 +84,13 @@ for the causes Chromatic's unstable-tests guide names:
 | A region that is meant to change, such as a clock      | `chromatic: { ignoreSelectors: [...] }` for that element only                         |
 
 For each test Chromatic found unstable, run the "How one story was captured"
-recipe from the `query-chromatic` skill
-with its `storyId`, on the build that ignored it. `links.trace` is a
-Playwright trace of the capture: what the page loaded, ran and looked like as
-it was captured. Write out in your reply
+recipe from the `query-chromatic` skill with its `storyId`, on the build that
+ignored it. `links.trace` is a Playwright trace of the capture: what the page
+loaded, ran and looked like as it was captured. Write out
 `https://trace.playwright.dev/?trace=` followed by the whole trace link,
-URL-encoded as the value of `trace=`, with the test's `webUrl` beside it as
-the link that lasts. The trace link is signed and expires soon, so it goes in
-the reply only, never in a page, pull request or issue. A
+URL-encoded, with the test's `webUrl` beside it, in your reply only: the trace
+link is signed and expires soon, so never put it in a page, pull request or
+issue. The recipe's "The trace link" section has the steps. A
 `RESOURCES_FAILED_TO_LOAD` warning names a font or image that did not load in
 time, which is the remote-assets row above. When `links.trace` is null, the
 capture was not traced; give the test's `webUrl` instead.
