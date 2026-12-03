@@ -45,10 +45,12 @@ up by number with the `query-chromatic` skill.
 
 Compare the build's `commit` with `git rev-parse HEAD`. Right after a push the
 latest build is often the one before it, or still running. In either case
-wait about 30 seconds and ask again, a few times, unless GitHub shows no
-build is coming (see the `get-latest-build` skill). If you cannot wait, say
-whether this commit's build is running or has not started, and stop; do not
-review an older commit's build as if it were this one.
+call `chromatic_wait_for_build` with the branch and the pushed commit, and
+follow its `next` field until it is done; its description says when to ask
+GitHub whether a build is coming. When it says to stop, tell the person what
+it said and stop. Never say a build is running, coming or worth checking
+later when GitHub shows Chromatic was skipped, and do not review an older
+commit's build as if it were this one.
 
 - `PENDING`: continue.
 - `BROKEN`: stories failed to capture; review is blocked until they render.
@@ -133,7 +135,9 @@ with its `storyId`.
 - A `RESOURCES_FAILED_TO_LOAD` warning names the fonts, images or scripts
   that had not loaded when the snapshot was taken. A fallback font or a
   missing image then looks like a change, but the code did not cause it.
-- `links.domSnapshot` is the HTML the story rendered. Download it and look
+- `links.domSnapshot` is the HTML the story rendered. Get it as a local file
+  the same way: download it with the shell, now, since the link is signed and
+  expires, and never paste the link anywhere you publish. Look in it
   for what the snapshot should show: the right text, an element mid
   animation, a loading state.
 - `links.trace` is a Playwright trace of the capture. When it would help the

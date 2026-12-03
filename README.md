@@ -84,7 +84,7 @@ Ask your agent "what time is it on the Chromatic server?". If it answers, you ar
 | `check-project-setup` | Checks that this repository is connected to the right Chromatic project |
 | `connect-project` | Finds your Chromatic project id and saves it to `chromatic.config.json` |
 
-**Two hooks, in Claude Code only.** After your agent pushes or opens a pull request, they remind it to check the Chromatic build for that commit. Each is a prompt hook: a short model call that reads the command and its result and decides whether a push or a new pull request happened. They add a note for your agent and nothing else: they start no build and change nothing. Codex gets no hooks from this plugin.
+**No hooks.** The plugin is skills and the MCP server, the same in every agent. After a push, the server's instructions and the skills tell your agent to wait for the build with `chromatic_wait_for_build`.
 
 ## 💬 Use it
 
@@ -100,7 +100,7 @@ To run a skill by name, type `/chromatic:get-latest-build` in Claude Code or `$g
 
 **Your project id.** The tools need it, and it lives in `chromatic.config.json` at the root of your repository, as `projectId`. If the file is missing, your agent finds the project from your git remote or asks you for a link to it, then writes the file. The id is the `appId` in any Chromatic project URL. It is not your project token.
 
-**After a push.** When your agent pushes or opens a pull request, it looks for the Chromatic build of that commit and tells you what it found. When changes are waiting for review, it shows you the ones that need a look. It asks before it accepts anything you did not name.
+**After a push.** When your agent pushes or opens a pull request, it waits for the Chromatic build of that commit and tells you what it found. If GitHub shows Chromatic will not build that commit, it says so in one line and stops. When changes are waiting for review, it shows you the ones that need a look. It asks before it accepts anything you did not name.
 
 <details>
 <summary><strong>Running without a person to approve tool calls</strong></summary>
@@ -111,7 +111,7 @@ A run such as `claude -p` needs the tools allowed by name. With the plugin, the 
 
 ```
 claude -p "Is this branch ready to merge from Chromatic's side?" \
-  --allowedTools "mcp__plugin_chromatic_chromatic__chromatic_get_latest_build,mcp__plugin_chromatic_chromatic__chromatic_query,mcp__plugin_chromatic_chromatic__chromatic_search_schema,mcp__plugin_chromatic_chromatic__chromatic_list_accessibility_changes,mcp__plugin_chromatic_chromatic__chromatic_get_accessibility_diff,mcp__plugin_chromatic_chromatic__chromatic_server_time"
+  --allowedTools "mcp__plugin_chromatic_chromatic__chromatic_get_latest_build,mcp__plugin_chromatic_chromatic__chromatic_wait_for_build,mcp__plugin_chromatic_chromatic__chromatic_query,mcp__plugin_chromatic_chromatic__chromatic_search_schema,mcp__plugin_chromatic_chromatic__chromatic_list_accessibility_changes,mcp__plugin_chromatic_chromatic__chromatic_get_accessibility_diff,mcp__plugin_chromatic_chromatic__chromatic_server_time"
 ```
 
 Leave `chromatic_mutate` out. The machine must have logged in once through `/mcp` first.
@@ -122,7 +122,6 @@ Leave `chromatic_mutate` out. The machine must have logged in once through `/mcp
 
 - **It acts as you.** You log in once per agent, in your browser, with your Chromatic account. There is no API key to create and no token to paste. Your agent sees only the projects your account can see, and can do only what your account can do.
 - **It reads, and changes only when asked.** It reads builds, tests, accessibility results, published Storybooks and your account. The one change it can make is to accept, deny, quarantine or unquarantine a test, and the skills ask you first unless you named the tests.
-- **The hooks send nothing to Chromatic.** They run only after a `git push` or `gh pr create`, and pass that command and its output to the model Claude Code already uses for background work.
 - **Usage records are small.** For each tool call, Chromatic records the tool's name, whether it worked, how long it took and the project it named. They do not include your agent's questions or the answers. See the [privacy policy](https://www.chromatic.com/docs/privacy-policy).
 
 ## 🔄 Update or remove

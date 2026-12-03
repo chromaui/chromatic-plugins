@@ -39,8 +39,9 @@ builds unattended.
     step 1 cannot be combined with it; see step 1.
   - `autoAcceptChanges`: this build will accept its own changes.
   - `exitZeroOnChanges` or `exitOnceUploaded`: the exit code no longer says
-    whether changes wait for review. Ignore it and read the result with
-    `chromatic_get_latest_build`.
+    whether changes wait for review. Ignore it. Call
+    `chromatic_wait_for_build` with the branch and the commit the CLI built,
+    and follow its `next` field until it is done.
 - **The person's role.** The project token lets anyone holding it build,
   whatever their role, so check the role here. If `chromatic_query` is
   available, ask this with the project id (it is complete as written). Take
@@ -135,7 +136,8 @@ builds unattended.
    Any other code: show the last lines of the CLI's output.
 
 4. **Read the results through the MCP.** The CLI prints the build number and
-   link. Call `chromatic_get_latest_build` for this branch; for the stories
+   link. Call `chromatic_wait_for_build` with this branch and the commit the
+   CLI built, and follow its `next` field until it is done. For the stories
    themselves, use the skill the table points to.
 
 ## Why did TurboSnap test so much?

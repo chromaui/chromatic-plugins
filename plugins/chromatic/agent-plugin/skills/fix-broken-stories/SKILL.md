@@ -42,7 +42,10 @@ number instead, use the "Build by number" recipe in the `query-chromatic` skill.
 - `BROKEN`, or result `CAPTURE_ERROR`: continue.
 - `FAILED`, or result `SYSTEM_ERROR`: a Chromatic infrastructure error, not the
   repository's. Say so and suggest rerunning the build. Stop.
-- Still running (`ANNOUNCED` through `IN_PROGRESS`): say so and stop.
+- Still running (`ANNOUNCED` through `IN_PROGRESS`): call
+  `chromatic_wait_for_build` with the branch and the build's commit, and
+  follow its `next` field until it is done. When it says to stop, tell the
+  person what it said and stop.
 - Anything else: there is nothing broken to fix.
 
 ### 2. List the broken tests
@@ -113,7 +116,9 @@ the fix from this report without reading the transcript.
 ### 6. Verify
 
 The fix is confirmed only by a new build. Offer the `run-build` skill for
-the fixed stories, or push and wait for CI. Then read the new build: every
+the fixed stories, or push. After a push, call `chromatic_wait_for_build`
+with the branch and the pushed commit, and follow its `next` field until it
+is done. Then read the new build: every
 story from the group should be off the broken list. If one is still there,
 read its new error; it may be a different kind now.
 

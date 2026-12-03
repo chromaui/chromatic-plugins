@@ -34,13 +34,16 @@ two if the branch has no build or its latest build was skipped.
    back, say no build on this branch has run yet.
 6. Compare the build's `commit` with `git rev-parse HEAD`; after a skipped
    build, compare the skipped build's commit, not the fallback's. If they
-   differ, say the build is for an older commit. Right after a push the new
-   build may not exist yet: ask again in about 30 seconds. First ask GitHub
-   whether one is coming, with `gh pr view --json labels,headRefOid` and
-   `gh pr checks --json name,bucket`. A label that skips Chromatic, such as
-   `skip-chromatic`, or a Chromatic check for this commit that was skipped,
-   cancelled or failed, means no build is coming: say that, and do not ask
-   again.
+   differ, say the build is for an older commit.
+7. Right after a push, the new build may not exist yet. Do not call this tool
+   again and again to wait for it. Call `chromatic_wait_for_build` with the
+   branch and the pushed commit, and follow its `next` field until it is done.
+   It says when to call again, when to ask GitHub whether a build is coming,
+   and when to stop. A `skip-chromatic` label, or a skipped Chromatic check
+   on this commit, means none is coming: say Chromatic was skipped on this
+   commit, never that a build is running, coming or worth checking later.
+   `chromatic_get_latest_build` is still the tool for a build that is not from
+   a push, or to look at any build.
 
 Explain the status in one sentence, with what to do next, from
 [references/build-states.md](references/build-states.md).

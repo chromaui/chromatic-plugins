@@ -242,7 +242,8 @@ query CaptureError($buildId: ID!, $storyId: String!) {
 
 Image URLs are signed and expire. Download the images you need together, in
 one command, with a tool you have, and open the downloaded files; do not try
-to open a URL itself. Keep the files, not the URLs.
+to open a URL itself. Keep the files, not the URLs, and never paste one into
+a pull request, an issue or a page you publish.
 
 ```graphql
 query VisualChange($buildId: ID!, $storyId: String!) {

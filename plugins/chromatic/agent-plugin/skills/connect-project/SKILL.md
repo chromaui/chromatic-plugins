@@ -70,26 +70,31 @@ the file so nobody is asked again.
    is the committed form the repository is expected to carry.
 6. Tell the user the file is ready to commit, and report the id so the tool
    call that needed it can go ahead.
-7. Pick the file: `AGENTS.md` at the repository root if it exists, otherwise
-   `CLAUDE.md` if that exists, otherwise a new `AGENTS.md`. Unless that file
-   already mentions Chromatic, the reply has two parts: the result of steps 5
-   and 6 in a few lines, then this note as a fenced markdown block, copied
-   exactly, followed by the question "Add this to <file>?". The person
-   approves the lines themselves, so show them; a description of the note is
-   not the offer. Write nothing until they say yes, then append it at the end
-   of the file.
+7. Unless `AGENTS.md` already mentions Chromatic, the reply has two parts:
+   the result of steps 5 and 6 in a few lines, then this note as a fenced
+   markdown block, copied exactly, followed by the question "Add this to
+   AGENTS.md?". The person approves the lines themselves, so show them; a
+   description of the note is not the offer. Write nothing until they say yes.
 
      ```markdown
      ## Chromatic
 
-     This repository is tested by Chromatic. After pushing UI changes, check the Chromatic build for that commit, and before saying a branch can merge, check it is ready in Chromatic.
+     This repository is tested by Chromatic. After pushing UI changes or opening a pull request, call chromatic_wait_for_build for that commit and follow its next field until it is done. Before saying a branch can merge, check it is ready in Chromatic.
      When changes wait for review, run the review-visual-changes skill and show them to the person.
+     If GitHub shows Chromatic will not build the commit (a skip-chromatic label, or a skipped Chromatic check), say so in one line and stop.
      If the Chromatic tools are missing, tell the person to sign in to the Chromatic MCP.
      ```
 
+   When the user agrees:
+   - Append the note to `AGENTS.md` at the repository root, creating the file
+     if it does not exist.
+   - If the repository also has a `CLAUDE.md` that does not mention
+     `AGENTS.md`, offer to add the line `@AGENTS.md` to it as well. When a
+     `CLAUDE.md` exists, Claude Code reads `AGENTS.md` only through that line.
+
    Agents load that file in every session, whichever harness they run in and
-   whether or not a skill matches the request. Some harnesses run no plugin
-   hooks, so this is the one reminder that is always there.
+   whether or not a skill matches the request. It is the reminder every agent
+   reads, with the plugin or without it.
 
 This connects the project to the Chromatic MCP, the server that answers for
 builds and accessibility results. The published Storybook's own docs server is
