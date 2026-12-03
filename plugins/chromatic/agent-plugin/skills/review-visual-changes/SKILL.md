@@ -13,7 +13,8 @@ makes the call.
 
 ## Before you start
 
-This skill needs `chromatic_get_latest_build` and `chromatic_query`. If
+This skill needs `chromatic_get_latest_build`, `chromatic_wait_for_build` and
+`chromatic_query`. If
 `chromatic_query` is not listed, say that the connected Chromatic MCP does not
 offer it yet, give the user the build's `webUrl`, and stop there. Add nothing
 about which stories changed, what they will show, or what the user should
@@ -45,10 +46,11 @@ up by number with the `query-chromatic` skill.
 
 Compare the build's `commit` with `git rev-parse HEAD`. Right after a push the
 latest build is often the one before it, or still running. In either case
-wait about 30 seconds and ask again, a few times, unless GitHub shows no
-build is coming (see the `get-latest-build` skill). If you cannot wait, say
-whether this commit's build is running or has not started, and stop; do not
-review an older commit's build as if it were this one.
+call `chromatic_wait_for_build` with `projectId`, the branch and the commit,
+and call it again for as long as it says to, unless GitHub shows no build is
+coming (see the `get-latest-build` skill). When it says to stop, tell the
+person what it said and stop; do not review an older commit's build as if it
+were this one.
 
 - `PENDING`: continue.
 - `BROKEN`: stories failed to capture; review is blocked until they render.
