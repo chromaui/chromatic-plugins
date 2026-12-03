@@ -33,7 +33,7 @@ Visual review:
 - [ ] 1. Find the build for this commit
 - [ ] 2. Read the code change
 - [ ] 3. List the pending changes, and set aside the ones that are not this branch's
-- [ ] 4. Look at each change
+- [ ] 4. Look at each change, and check how each unexplained one was captured
 - [ ] 5. Show the person
 - [ ] 6. Accept or deny, only when asked
 ```
@@ -47,9 +47,10 @@ up by number with the `query-chromatic` skill.
 Compare the build's `commit` with `git rev-parse HEAD`. Right after a push the
 latest build is often the one before it, or still running. In either case
 call `chromatic_wait_for_build` with `projectId`, the branch and the commit,
-and call it again for as long as it says to. When it says to stop, tell the
-person what it said and stop; do not review an older commit's build as if it were this
-one.
+and call it again for as long as it says to, unless GitHub shows no build is
+coming (see the `get-latest-build` skill). When it says to stop, tell the
+person what it said and stop; do not review an older commit's build as if it
+were this one.
 
 - `PENDING`: continue.
 - `BROKEN`: stories failed to capture; review is blocked until they render.
@@ -71,9 +72,9 @@ move many stories.
 
 ### 3. List the pending changes
 
-Run the tests-by-status recipe from the `query-chromatic` skill ([recipes](../query-chromatic/references/recipes.md)) with
-`statuses: [PENDING]`. The recipe orders by `resultOrder`: new stories first,
-then changes. Page until done, or stop at 50 and tell the user how many
+Run the "Tests on a build, by status" recipe from the `query-chromatic` skill
+with `statuses: [PENDING]`. The recipe orders by `resultOrder`: new stories
+first, then changes. Page until done, or stop at 50 and tell the user how many
 remain. `result: ADDED` is a new story with no baseline; it needs a look, not
 a comparison.
 
@@ -93,11 +94,11 @@ pending tests in two:
 
 ### 4. Look at each change
 
-For each story that is this branch's, run the visual-change recipe with its
-`storyId`. Each comparison is one browser at one viewport. An image URL is
-about 1,000 characters, so ask for one story per call; a query for many
-stories with their images fills the conversation, and can be refused as too
-large.
+For each story that is this branch's, run the "The visual change on one story"
+recipe from the `query-chromatic` skill with its `storyId`. Each comparison is
+one browser at one viewport. An image URL is about 1,000 characters, so ask
+for one story per call; a query for many stories with their images fills the
+conversation, and can be refused as too large.
 
 - Download each image you need with its own command, into a temporary
   directory:
@@ -114,6 +115,8 @@ large.
   show it.
 - If you cannot fetch or view images, say so at the top of the report and
   judge from the code change alone, marking every verdict as unconfirmed.
+  Still check how each change the code does not explain was captured, as
+  below: that is a query, not a picture.
 - Decide:
   - **Expected**: the change is in a component the branch touched, and it
     matches what the code change does.
@@ -123,8 +126,8 @@ large.
 
 Before you call a change a regression, check how it was captured. Do this
 only for a change the code does not explain: the links are long, and most
-changes need no more than the pictures. Run the how-one-story-was-captured
-recipe ([recipes](../query-chromatic/references/recipes.md#how-one-story-was-captured))
+changes need no more than the pictures. Run the "How one story was captured"
+recipe from the `query-chromatic` skill
 with its `storyId`.
 
 - A `RESOURCES_FAILED_TO_LOAD` warning names the fonts, images or scripts
@@ -133,9 +136,12 @@ with its `storyId`.
 - `links.domSnapshot` is the HTML the story rendered. Download it and look
   for what the snapshot should show: the right text, an element mid
   animation, a loading state.
-- `links.trace` is a Playwright trace of the capture. Give the person
-  `https://trace.playwright.dev/?trace=<the link, URL-encoded>` when it would
-  help them see it for themselves.
+- `links.trace` is a Playwright trace of the capture. When it would help the
+  person see it for themselves, write out in your reply
+  `https://trace.playwright.dev/?trace=` followed by the whole trace link,
+  URL-encoded as the value of `trace=`, with the test's `webUrl` beside it as
+  the link that lasts. The trace link is signed and expires soon, so it goes
+  in the reply only, never in a page, pull request or issue.
 
 When the capture explains the change, keep it a **Check** and say it looks
 like a capture problem rather than a regression of this branch: name the
@@ -162,8 +168,13 @@ pictures, not only links.
    count; stories the build ignored or quarantined; and anything you could
    not see.
 4. The build's `webUrl`, and each **Check** test's `webUrl`.
-5. The exact reply that accepts the expected changes, naming the tests and
-   the build, such as "accept the 9 Button changes on build 57".
+5. End with the exact reply that accepts the expected changes, or the one
+   question from step 6 that a yes answers, naming the tests and the build,
+   such as "Accept the 9 Button changes on build 57?". Give it even when you
+   could show no pictures, but then say in it that the verdicts are
+   unconfirmed, so that a yes accepts with that known: "I could not see the
+   pictures, so these verdicts are unconfirmed. Accept the 9 Button changes
+   on build 57 anyway?"
 
 Where to put it, best first:
 
@@ -179,8 +190,8 @@ Where to put it, best first:
 
 Your verdicts are advice. A review changes Chromatic for everyone on the
 project, so accept or deny only what the person asked for, with
-`chromatic_mutate` and the review-a-test recipe
-([recipes](../query-chromatic/references/recipes.md#review-a-test)).
+`chromatic_mutate` and the "Review a test" recipe
+(under "Changing a test") from the `query-chromatic` skill.
 
 - **Ask first when the request did not name it.** "Looks good", "merge it if
   it's fine" or "ship it" is not a request to accept these tests. Ask one
