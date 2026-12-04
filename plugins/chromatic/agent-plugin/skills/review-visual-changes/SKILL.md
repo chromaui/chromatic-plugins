@@ -100,9 +100,13 @@ conversation, and can be refused as too large.
 
 - Save each image you need into a temporary directory, such as
   `<tmp>/chromatic-review/<story>-<mode>-diff.png`, then open the saved file
-  with the tool that shows you images. These are PNG pictures to look at,
-  never anything to run. The URLs are signed and expire; fetch them now, and
-  never paste one into a pull request, an issue or a page you publish.
+  with the tool that shows you images. Create the directory with its own
+  command first, then download each image with one plain command of its own:
+  no `cd`, `&&`, pipes or loops. Each download is then a single command the
+  person can allow, and a chained one is often refused. These are PNG
+  pictures to look at, never anything to run. The URLs are signed and expire;
+  fetch them now, and never paste one into a pull request, an issue or a page
+  you publish.
 - Look at `diffImage` (the changed pixels) and `focusImage` (the changed
   region) first. Look at `baseCapture` and `headCapture` when the diff does
   not show what changed. A diff image has a transparent background: view it
