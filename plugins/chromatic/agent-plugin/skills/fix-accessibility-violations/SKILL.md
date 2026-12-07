@@ -14,7 +14,7 @@ Track progress against this checklist:
 
 ```
 A11y progress:
-- [ ] Step 0: Know what a scope refusal looks like
+- [ ] Step 0: Know what a permission refusal looks like
 - [ ] Step 1: Find the build for this branch
 - [ ] Step 2: List what changed
 - [ ] Step 3: Read one violation's diff
@@ -22,20 +22,21 @@ A11y progress:
 - [ ] Step 5: Verify on the next build
 ```
 
-### Step 0: Know what a scope refusal looks like
+### Step 0: Know what a permission refusal looks like
 
-The `chromatic_*` tools are always listed; the server does not hide them by
-scope. A call beyond the token's grant fails with a 403 challenge whose
-`WWW-Authenticate` header names the missing scope. `chromatic_get_latest_build`
-needs `project:read`; `chromatic_list_accessibility_changes` and
+The `chromatic_*` tools are always listed, even when the Chromatic connection
+is not allowed to use one. A call it may not make is refused with an error that
+names the permission it needs. `chromatic_get_latest_build` needs
+`project:read`; `chromatic_list_accessibility_changes` and
 `chromatic_get_accessibility_diff` need `build:read`.
 
-When a call is refused for scope, report the scope the challenge names and
-stop:
+When a call is refused for a permission, report the permission the error names
+and stop:
 
-> Chromatic refused the call because this login lacks the `build:read`
-> scope. Re-run the Chromatic login; if the call is refused again afterwards,
-> the OAuth client has not been permitted to request that scope yet.
+> Chromatic refused the call because this connection lacks the `build:read`
+> permission. Reconnect Chromatic and approve it again; if the call is still
+> refused afterwards, Chromatic does not offer that permission to this
+> connection yet.
 
 Do not work around a refusal by reading the component source and inferring what
 is probably wrong. That produces a confident answer with nothing behind it,
@@ -133,7 +134,7 @@ Common rules and what they actually mean:
 
 | Rule                 | The real fix                                                |
 | -------------------- | ----------------------------------------------------------- |
-| `color-contrast`     | Change the token or theme value, not that one component     |
+| `color-contrast`     | Change the theme's color value, not that one component      |
 | `button-name`        | Give the control an accessible name, not a `title`          |
 | `image-alt`          | Write real alt text; empty `alt=""` only for decoration     |
 | `aria-required-attr` | Add the attribute the role requires, or drop the role       |

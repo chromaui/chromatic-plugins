@@ -29,12 +29,13 @@ Accessibility backlog progress:
 
 This skill needs `chromatic_query` from the Chromatic MCP. If it is not
 listed, say that the connected Chromatic MCP does not offer it, and stop. If a
-call is refused for a missing scope, report the scope the refusal names and
-stop:
+call is refused for a missing permission, report the permission the refusal
+names and stop:
 
-> Chromatic refused the call because this access token lacks the `<scope>`
-> scope. Re-run the Chromatic login; if the call is refused again afterwards,
-> the OAuth client has not been permitted to request that scope yet.
+> Chromatic refused the call because this connection lacks the `<permission>`
+> permission. Reconnect Chromatic and approve it again; if the call is still
+> refused afterwards, Chromatic does not offer that permission to this
+> connection yet.
 
 Read `projectId` from `chromatic.config.json` at the repository root. If the
 file is missing or has no `projectId`, follow the `connect-project` skill
