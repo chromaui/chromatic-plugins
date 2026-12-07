@@ -20,11 +20,12 @@ builds unattended.
   not a dependency, never fetch it with `npx`: still say what the build would
   cover (step 1), and ask the user to add `chromatic` to the repository's dev
   dependencies before you build.
-- **The project token.** The user sets it up for the CLI; it is on the
-  project's Manage page in Chromatic. Do not read, check or print it
-  yourself. If the CLI says it is missing or invalid, tell the user and stop.
-  Never ask them to paste it into the conversation, never write it to a file,
-  and never pass it on the command line.
+- **The CLI's own setup.** The CLI connects to the project the way the
+  repository already set it up, as in CI. Leave that to the CLI and do not
+  look into it. If the CLI reports that its setup is missing or wrong, tell
+  the user, point them to the project's Manage page in Chromatic, and stop.
+  Never ask them to paste anything from that setup into the conversation,
+  never write it to a file, and never add it to the command line.
 - **The repository's own settings.** Read the `chromatic` script in
   `package.json`, if there is one, and the config file the CLI will use: the
   file named by `--config-file` or `-c` in that script, otherwise
@@ -42,8 +43,8 @@ builds unattended.
   - `exitZeroOnChanges` or `exitOnceUploaded`: the exit code no longer says
     whether changes wait for review. Ignore it and read the result with
     `chromatic_get_latest_build`.
-- **The person's role.** The project token lets anyone holding it build,
-  whatever their role, so check the role here. If `chromatic_query` is
+- **The person's role.** The CLI starts a build whatever the person's role
+  in the project, so check the role here. If `chromatic_query` is
   available, ask this with the project id (it is complete as written). Take
   the id from the config; if it has none, find it with the read-only lookup
   in the `connect-project` skill. If you cannot get the id or run the query,
@@ -66,9 +67,9 @@ builds unattended.
   snapshots, and ask whether to go ahead or leave it to a developer. Do not
   build without a clear yes. A null membership tells you nothing (account
   owners may have none), so carry on as usual.
-- **This is not the MCP login.** The project token is what the CLI and CI
-  authenticate with. The Chromatic MCP does not accept it, and results are
-  read through the MCP, not the token.
+- **Results come from the MCP.** The CLI only starts the build. The
+  Chromatic MCP has its own connection, separate from the CLI's setup, and
+  the result is read through it.
 
 ## Steps
 

@@ -11,7 +11,7 @@ In Claude Code:
 /plugin install chromatic@chromatic
 ```
 
-Then run `/mcp`, choose the Chromatic server, and sign in to chromatic.com in your browser. The agent registers itself over OAuth, so there is no token to paste.
+Then run `/mcp`, choose the Chromatic server, and sign in to chromatic.com in your browser. The agent registers itself, so there is nothing to paste.
 
 ## Skills
 
@@ -34,6 +34,6 @@ The plugin has two prompt hooks and no scripts. After `git push` or `gh pr creat
 
 ## Setup and data
 
-- `run-build` needs `chromatic` in the repository's dev dependencies, with the project token set up for the CLI as usual. The skills never read the token.
+- `run-build` needs `chromatic` in the repository's dev dependencies, with the CLI set up for the project as it is in CI. The skills leave that setup to the CLI.
 - The skills ask before accepting or denying changes in Chromatic.
 - Documentation: https://www.chromatic.com/docs/mcp · Support: https://www.chromatic.com/docs/support · Privacy: https://www.chromatic.com/docs/privacy-policy
