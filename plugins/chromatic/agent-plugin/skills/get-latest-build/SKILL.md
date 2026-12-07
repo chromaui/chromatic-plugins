@@ -23,6 +23,8 @@ two if the branch has no build or its latest build was skipped.
    from, the change and awaiting-review counts, and `webUrl`. If
    `isSuperseded` is true, say a newer build exists. If the build is still in
    progress, say so rather than reading results into it.
+   If the answer says the build was built with uncommitted changes, tell
+   the person: its commit alone does not show what was tested.
 
    If the status is `SKIPPED`, do not give its `webUrl`: Chromatic leaves
    skipped builds out of its build lists, so the link leads nowhere useful.
