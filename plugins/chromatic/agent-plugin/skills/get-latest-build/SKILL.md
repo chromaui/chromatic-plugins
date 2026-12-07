@@ -26,9 +26,24 @@ tool calls as it takes, usually one.
    not started yet has no `webUrl`: say it is still starting. If
    `isSuperseded` is true, say a newer build exists. If the build is still in
    progress, say so rather than reading results into it.
-6. Compare the build's `commit` with `git rev-parse HEAD`. If they differ,
-   say the build is for an older commit. Right after a push the new build may
-   not exist yet: ask again in about 30 seconds.
+
+   If the status is `SKIPPED`, do not give its `webUrl`: Chromatic leaves
+   skipped builds out of its build lists, so the link leads nowhere useful.
+   Say it was skipped and tested nothing, then call
+   `chromatic_get_latest_build` again with the same filters (keep `branches`
+   out if step 4 dropped it) and `statuses` set to `PASSED`, `PENDING`,
+   `ACCEPTED`, `DENIED` and `BROKEN`, the builds that produced results.
+   Report that build, with its link, as the last one that ran. If none comes
+   back, say no build on this branch has run yet.
+6. Compare the build's `commit` with `git rev-parse HEAD`; after a skipped
+   build, compare the skipped build's commit, not the fallback's. If they
+   differ, say the build is for an older commit. Right after a push the new
+   build may not exist yet: ask again in about 30 seconds. First ask GitHub
+   whether one is coming, with `gh pr view --json labels,headRefOid` and
+   `gh pr checks --json name,bucket`. A label that skips Chromatic, such as
+   `skip-chromatic`, or a Chromatic check for this commit that was skipped,
+   cancelled or failed, means no build is coming: say that, and do not ask
+   again.
 
 ## From a pull request
 
@@ -77,9 +92,8 @@ Null means one of these:
 Say that plainly, and do not report a build from another branch as this pull
 request's. If the pull request comes from this repository, not a fork, and you
 know its branch, go back to step 3 with that branch, and skip step 4 if
-nothing matches. Never do this for a fork:
-its branch name can match a different branch here. If the branch lookup
-returns a `SKIPPED` build, say nothing was tested for that pull request.
+nothing matches. Never do this for a fork: its branch name can match a
+different branch here.
 
 An error saying Chromatic could not get an answer from the git provider means
 just that. It does not mean the pull request is missing. Say so and suggest
@@ -94,7 +108,9 @@ its branch is checked out.
 Explain the status in one sentence, with what to do next, from
 [references/build-states.md](references/build-states.md).
 
-This reports the build, not its test results. For those, follow the skill the
-status points to, or the `fix-accessibility-violations` skill for
-accessibility. To look a build up by its number, use the `query-chromatic`
-skill.
+This reports the build, not its test results. When the person asked for
+more than the status, such as what the changes are, go on in the same turn
+with the skill the status points to: `review-visual-changes` for PENDING,
+`fix-broken-stories` for BROKEN, or the `fix-accessibility-violations` skill
+for accessibility. To look a build up by its number, use the
+`query-chromatic` skill.

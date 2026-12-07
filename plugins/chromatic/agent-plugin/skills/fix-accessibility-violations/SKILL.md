@@ -1,6 +1,6 @@
 ---
 name: fix-accessibility-violations
-description: Finds the accessibility violations a Chromatic build reported, fixes them in the component source, and verifies the fix on the next build. Use when a Chromatic build reports accessibility changes, when CI fails on a11y, or when the user asks which stories have accessibility violations or got worse, asks to fix axe or WCAG violations, or asks whether a pushed fix cleared them.
+description: Finds the accessibility violations a Chromatic build reported, fixes them in the component source, and verifies the fix on the next build. Use when a Chromatic build reports accessibility changes, when CI fails on accessibility (a11y), or when the user asks which stories have accessibility violations or got worse, asks to fix axe or WCAG violations, or asks whether a pushed fix cleared them. Not for the violations a whole branch or library still has; use reduce-accessibility-violations for those.
 ---
 
 # Fix accessibility violations
@@ -14,7 +14,7 @@ Track progress against this checklist:
 
 ```
 A11y progress:
-- [ ] Step 0: Know what a scope refusal looks like
+- [ ] Step 0: Know what a permission refusal looks like
 - [ ] Step 1: Find the build for this branch
 - [ ] Step 2: List what changed
 - [ ] Step 3: Read one violation's diff
@@ -22,20 +22,21 @@ A11y progress:
 - [ ] Step 5: Verify on the next build
 ```
 
-### Step 0: Know what a scope refusal looks like
+### Step 0: Know what a permission refusal looks like
 
-The `chromatic_*` tools are always listed; the server does not hide them by
-scope. A call beyond the token's grant fails with a 403 challenge whose
-`WWW-Authenticate` header names the missing scope. `chromatic_get_latest_build`
-needs `project:read`; `chromatic_list_accessibility_changes` and
+The `chromatic_*` tools are always listed, even when the Chromatic connection
+is not allowed to use one. A call it may not make is refused with an error that
+names the permission it needs. `chromatic_get_latest_build` needs
+`project:read`; `chromatic_list_accessibility_changes` and
 `chromatic_get_accessibility_diff` need `build:read`.
 
-When a call is refused for scope, report the scope the challenge names and
-stop:
+When a call is refused for a permission, report the permission the error names
+and stop:
 
-> Chromatic refused the call because this access token lacks the `build:read`
-> scope. Re-run the Chromatic login; if the call is refused again afterwards,
-> the OAuth client has not been permitted to request that scope yet.
+> Chromatic refused the call because this connection lacks the `build:read`
+> permission. Reconnect Chromatic and approve it again; if the call is still
+> refused afterwards, Chromatic does not offer that permission to this
+> connection yet.
 
 Do not work around a refusal by reading the component source and inferring what
 is probably wrong. That produces a confident answer with nothing behind it,
@@ -57,8 +58,22 @@ derive one from the repository name. Ask the user for a link to the project in
 the Chromatic web app (every project URL carries the id as `appId=`) or for the
 id from the project's Manage page, then write `chromatic.config.json` so the
 next run finds it. The `connect-project` skill is that exact procedure;
-follow it, then come back here. A project token (what the CLI and CI
-authenticate with) is not a project id, and the tool refuses it.
+follow it, then come back here.
+
+**Check the project type.** Chromatic runs accessibility tests only on
+Storybook projects. If you have not already, ask `chromatic_query` for
+`project(id: $projectId) { type }` (skip this check if `chromatic_query` is
+not available). When `type` is set and is anything other than `STORYBOOK`
+(today `PLAYWRIGHT`, `CYPRESS` or `VITEST`), say that Chromatic does not run
+accessibility tests for this kind of project, so there are no violations to
+read, and stop. Do not suggest turning
+accessibility tests on or running another build: neither helps. A null `type`
+means the API did not say; carry on. React Native Storybook projects have no
+accessibility tests either, and the API cannot tell them apart. If the
+Storybook this project builds is a React Native one (its Storybook config or
+build script uses `@storybook/react-native`), say that instead of searching
+builds. The package merely being installed is not enough: a repository can
+hold a web and a native Storybook side by side.
 
 A build has not finished while its status is `ANNOUNCED`, `PUBLISHED`,
 `PREPARED` or `IN_PROGRESS`. The accessibility tools then answer that its tests
@@ -119,7 +134,7 @@ Common rules and what they actually mean:
 
 | Rule                 | The real fix                                                |
 | -------------------- | ----------------------------------------------------------- |
-| `color-contrast`     | Change the token or theme value, not that one component     |
+| `color-contrast`     | Change the theme's color value, not that one component      |
 | `button-name`        | Give the control an accessible name, not a `title`          |
 | `image-alt`          | Write real alt text; empty `alt=""` only for decoration     |
 | `aria-required-attr` | Add the attribute the role requires, or drop the role       |
@@ -132,9 +147,16 @@ pass conditions, and a plausible-looking change that does not meet them leaves
 the violation in place while looking resolved. Do not invent a remedy for a rule
 you have not looked up.
 
-Never silence a violation by disabling the rule or adding an a11y ignore
-annotation unless the user explicitly asks for it. Suppression makes the report
-green while leaving the page unusable.
+Never silence a violation unless the user explicitly asks for it. Suppression
+makes the report green while leaving the page unusable. Do not add, and watch
+for already in the code, any of these:
+
+- `enabled: false` for the rule under `parameters.a11y.config.rules`
+- `globals.a11y.manual: true` (Storybook 8 and later)
+- the older `a11y` parameter that turns checks off, such as
+  `a11y: { disable: true }`
+- `chromatic: { disableSnapshot: true }`, which also turns off the story's
+  visual tests
 
 ### Step 5: Verify on the next build
 
