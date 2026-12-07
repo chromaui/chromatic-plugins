@@ -3,6 +3,12 @@
 All notable changes to the Chromatic plugins. Versions follow semver; the
 version in `.claude-plugin/plugin.json` is the one installed users see.
 
+## 0.11.1
+
+### Patch Changes
+
+- e8b47b6: `fix-accessibility-violations` and `reduce-accessibility-violations` describe a refused call in terms of the permission the connection lacks and ask you to reconnect Chromatic. Neither skill works differently.
+
 ## 0.11.0
 
 ### Minor Changes
