@@ -28,10 +28,6 @@ Then run `/mcp`, choose the Chromatic server, and sign in to chromatic.com in yo
 | `connect-project`, `check-project-setup` | Link this repository to its Chromatic project and check the setup |
 | `find-existing-component`, `reduce-snapshot-usage`, `query-chromatic` | Find components, cut snapshot usage, and answer other questions |
 
-## Hooks
-
-The plugin has two prompt hooks and no scripts. After `git push` or `gh pr create`, in a repository that uses Chromatic, they remind the agent to check the new build. In any other repository they do nothing.
-
 ## Setup and data
 
 - `run-build` needs `chromatic` in the repository's dev dependencies, with the project token set up for the CLI as usual. The skills never read the token.
