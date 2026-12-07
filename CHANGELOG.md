@@ -3,6 +3,16 @@
 All notable changes to the Chromatic plugins. Versions follow semver; the
 version in `.claude-plugin/plugin.json` is the one installed users see.
 
+## 0.11.0
+
+### Minor Changes
+
+- 327fd34: New `reduce-accessibility-violations` skill: ranks the accessibility violations a project still has on a branch, accepted ones included, worst first with the stories each rule fails in, then fixes the worst rule at its source and checks it is gone after the next build. Without a named branch it reads the project's default branch, which every plan can, says when another branch's overview needs the accessibility package for Enterprise plans, and does not call a branch clean when Chromatic has no build for it or never measured accessibility on it. `fix-accessibility-violations` now hands the whole-library backlog to the new skill and keeps to what one build added.
+
+### Patch Changes
+
+- 327fd34: The review, broken-story and flaky-story skills now give trace viewer links with the same sentence, which tells the agent to write the link out in full even though it cannot open the trace, and the `query-chromatic` recipe for how one story was captured has the steps in full. The flaky-story skill now reads each unstable test's capture before the code and reports each story in a fixed shape that includes the trace viewer link.
+
 ## 0.10.2
 
 ### Patch Changes
