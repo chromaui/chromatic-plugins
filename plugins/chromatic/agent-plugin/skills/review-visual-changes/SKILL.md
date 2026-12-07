@@ -138,11 +138,13 @@ with its `storyId`.
   for what the snapshot should show: the right text, an element mid
   animation, a loading state.
 - `links.trace` is a Playwright trace of the capture. When it would help the
-  person see it for themselves, write out in your reply
-  `https://trace.playwright.dev/?trace=` followed by the whole trace link,
-  URL-encoded as the value of `trace=`, with the test's `webUrl` beside it as
-  the link that lasts. The trace link is signed and expires soon, so it goes
-  in the reply only, never in a page, pull request or issue.
+  person see it for themselves, give it to them. Always write the trace viewer
+  link out in full in your reply, even though you cannot open the trace
+  yourself: it is for the person to open, and it is safe to show them. The
+  link is `https://trace.playwright.dev/?trace=` followed by the whole trace
+  link, URL-encoded; put the test's `webUrl` beside it. Do not save it
+  anywhere else, such as a file, page, pull request or issue, because it
+  expires within hours. The recipe's "The trace link" section has the steps.
 
 When the capture explains the change, keep it a **Check** and say it looks
 like a capture problem rather than a regression of this branch: name the

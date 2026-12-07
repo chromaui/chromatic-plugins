@@ -339,6 +339,18 @@ query CaptureFiles($buildId: ID!, $storyId: String!) {
 }
 ```
 
+### The trace link
+
+`links.trace` opens in the Playwright trace viewer. To give it to the person:
+
+1. Write out `https://trace.playwright.dev/?trace=` followed by the whole
+   trace link, URL-encoded as the value of `trace=`.
+2. Put the test's `webUrl` beside it, as the link that lasts.
+3. Always write it out in full in your reply, even though you cannot open the
+   trace yourself: it is for the person to open, and it is safe to show them.
+   Do not save it anywhere else, such as a file, page, pull request or issue,
+   because it expires within hours.
+
 ## Reviewer comments on a build
 
 There is no status filter; read `status` on each thread and skip `RESOLVED`
