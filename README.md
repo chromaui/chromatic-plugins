@@ -75,6 +75,7 @@ Ask your agent "what time is it on the Chromatic server?". If it answers, you ar
 | `review-visual-changes` | Shows a build's visual changes as before, after and diff pictures, and accepts or denies them when you ask |
 | `fix-broken-stories` | Finds the stories a build could not capture, fixes the cause, and checks the next build |
 | `fix-accessibility-violations` | Fixes the accessibility violations a build reported, and checks the next build |
+| `reduce-accessibility-violations` | Ranks the accessibility violations your project still has, worst first, and fixes them one rule at a time |
 | `address-review-feedback` | Turns reviewer comments on a build into changes and draft replies |
 | `triage-flaky-stories` | Finds unstable and quarantined stories and fixes what makes them flaky |
 | `reduce-snapshot-usage` | Shows where your snapshots go and proposes story changes that use fewer |

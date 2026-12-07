@@ -3,6 +3,47 @@
 All notable changes to the Chromatic plugins. Versions follow semver; the
 version in `.claude-plugin/plugin.json` is the one installed users see.
 
+## 0.11.1
+
+### Patch Changes
+
+- e8b47b6: `fix-accessibility-violations` and `reduce-accessibility-violations` describe a refused call in terms of the permission the connection lacks and ask you to reconnect Chromatic. Neither skill works differently.
+
+## 0.11.0
+
+### Minor Changes
+
+- 327fd34: New `reduce-accessibility-violations` skill: ranks the accessibility violations a project still has on a branch, accepted ones included, worst first with the stories each rule fails in, then fixes the worst rule at its source and checks it is gone after the next build. Without a named branch it reads the project's default branch, which every plan can, says when another branch's overview needs the accessibility package for Enterprise plans, and does not call a branch clean when Chromatic has no build for it or never measured accessibility on it. `fix-accessibility-violations` now hands the whole-library backlog to the new skill and keeps to what one build added.
+
+### Patch Changes
+
+- 327fd34: The review, broken-story and flaky-story skills now give trace viewer links with the same sentence, which tells the agent to write the link out in full even though it cannot open the trace, and the `query-chromatic` recipe for how one story was captured has the steps in full. The flaky-story skill now reads each unstable test's capture before the code and reports each story in a fixed shape that includes the trace viewer link.
+
+## 0.10.2
+
+### Patch Changes
+
+- 14b0954: The skills no longer read or check the project token, which Anthropic's directory refuses as a credential read from the user's machine. `run-build` leaves the token to the CLI, runs only the CLI the repository pins, and no longer suggests `npx chromatic@latest`. `review-visual-changes` no longer spells out a `curl` command for the snapshot images; it tells the agent to download each one with a single command of its own, which the person can allow. The plugin folder now has a README, which the directory reads for the listing.
+
+## 0.10.1
+
+### Patch Changes
+
+- 9bb0748: Smaller models follow the skills more closely. The push hooks now count a Chromatic step in CI, not only a `chromatic.config.json`, as a sign that Chromatic tests the repository, so projects that run Chromatic only in CI still get the build check. The review skill checks how every unexplained change was captured and always ends with the reply or question that accepts the expected changes, saying in it when the verdicts are unconfirmed. Trace viewer links are URL-encoded, kept to the reply because they expire, and given beside the test's lasting link. The latest-build skill goes on to the review or the broken-story fix when the person asked for more than the status, and the merge-readiness skill runs the review when the person wants the waiting changes judged and asks before any other hand-off.
+
+## 0.10.0
+
+### Minor Changes
+
+- 3e24fad: The plugin now follows the Agent Skills and Agent Plugins 1.0.0 specifications. Skills carry only the frontmatter the Agent Skills spec defines, so `run-build` no longer sets `disable-model-invocation`: Claude Code and Cursor may now pick it, but its description limits it to explicit requests, and it runs a build only after the user says yes to the exact command shown. Codex keeps it explicit-only through its `agents/openai.yaml`. Skills name `query-chromatic` recipes by their headings instead of linking into another skill's folder, and `check-merge-readiness` offers a build rather than starting one. Cursor's manifest and MCP config moved out of the portable package to `plugins/chromatic/.cursor-plugin`, beside the Claude Code manifest, so the only client-specific files left in the package are the per-skill Codex metadata Agent Skills allows. CI now checks every skill against the Agent Skills spec.
+
+## 0.9.2
+
+### Patch Changes
+
+- 6683c7d: Skills now follow the repository's own Chromatic settings and the user's role. `run-build` reads the config file and `chromatic` script the CLI will use, shows the exact command before running it, no longer pairs a narrow scope with TurboSnap in a way the CLI refuses, warns about settings that auto-accept changes or change the exit code, and asks before building when the user's role cannot start builds. `get-latest-build` and `check-merge-readiness` no longer link skipped builds and report the last build that ran instead. The accessibility skills say accessibility tests are only available on Storybook projects instead of suggesting they be turned on.
+- 58fad90: In Claude Code, after a push or a new pull request, the agent stops looking for a Chromatic build when GitHub shows none is coming: a label that skips Chromatic, or a Chromatic check that was skipped, cancelled or failed. It no longer says a build is running when none has started. A normal push still waits for its build. The `get-latest-build` and `review-visual-changes` skills check the same way, in every agent.
+
 ## 0.9.1
 
 ### Patch Changes
