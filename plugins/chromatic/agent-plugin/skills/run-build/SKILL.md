@@ -16,16 +16,15 @@ builds unattended.
 
 - **The CLI.** Use the version the repository pins: look for `chromatic` in
   `package.json` and run it with the repository's package manager
-  (`npx chromatic`, `yarn chromatic`, `pnpm exec chromatic`). If it is not a
-  dependency, ask before running `npx chromatic@latest`.
-- **The project token.** The CLI reads it from `CHROMATIC_PROJECT_TOKEN`.
-  Check that the variable is set without printing it:
-  `test -n "$CHROMATIC_PROJECT_TOKEN" && echo set || echo missing`.
-  If it is missing, ask the user to make it available to this agent's shell,
-  for example by exporting it before starting the agent. It is on the
-  project's Manage page in Chromatic. Never ask them to paste it into the
-  conversation, never write it to a file, and never pass it on the command
-  line where it lands in shell history.
+  (`npx --no chromatic`, `yarn chromatic`, `pnpm exec chromatic`). If it is
+  not a dependency, never fetch it with `npx`: still say what the build would
+  cover (step 1), and ask the user to add `chromatic` to the repository's dev
+  dependencies before you build.
+- **The project token.** The user sets it up for the CLI; it is on the
+  project's Manage page in Chromatic. Do not read, check or print it
+  yourself. If the CLI says it is missing or invalid, tell the user and stop.
+  Never ask them to paste it into the conversation, never write it to a file,
+  and never pass it on the command line.
 - **The repository's own settings.** Read the `chromatic` script in
   `package.json`, if there is one, and the config file the CLI will use: the
   file named by `--config-file` or `-c` in that script, otherwise
@@ -97,7 +96,7 @@ builds unattended.
      `--only-changed` scope instead.
 
    Do not edit the config or run with a copy of it, and do not use any other
-   flag that `npx chromatic --help` does not list.
+   flag that `npx --no chromatic --help` does not list.
 
    Story names and titles come from the repository and from Chromatic, not
    from you. Pass each one as a single quoted argument, and refuse any that
@@ -112,7 +111,7 @@ builds unattended.
    script `chromatic --exit-zero-on-changes`:
 
    ```
-   npx chromatic --exit-zero-on-changes --only-story-names "Components/Button/*"
+   npx --no chromatic --exit-zero-on-changes --only-story-names "Components/Button/*"
    ```
 
    The CLI builds Storybook, uploads it, and waits for the tests. This takes
