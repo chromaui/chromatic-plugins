@@ -119,6 +119,7 @@ jobs:
           jq -e "$entry.mcpServers.chromatic.auth.CLIENT_ID | test(\"^[0-9a-f]{32}$\")" .cursor-plugin/marketplace.json > /dev/null || { echo "the Cursor marketplace entry needs auth.CLIENT_ID, or Cursor cannot sign in"; exit 1; }
           jq -e "$entry.mcpServers.chromatic.auth | has(\"CLIENT_SECRET\") | not" .cursor-plugin/marketplace.json > /dev/null || { echo "the client is public; never ship a client secret"; exit 1; }
           jq -e '[.mcpServers[] | has("auth")] | any | not' "$package/mcp.json" > /dev/null || { echo "the shared mcp.json must stay within the Agent Plugins schema, which has no auth field"; exit 1; }
+          jq -e '[.mcpServers[] | has("auth")] | any | not' "$claude/.mcp.json" > /dev/null || { echo "Anthropic's directory refuses sign-in config in $claude/.mcp.json"; exit 1; }
           found=$(grep -rl CLIENT_ID "$claude" || true)
           test -z "$found" || { echo "Anthropic's directory refuses another client's sign-in config in $claude: $found"; exit 1; }
 
