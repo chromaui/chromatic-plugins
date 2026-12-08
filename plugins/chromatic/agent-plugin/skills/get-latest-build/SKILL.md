@@ -100,6 +100,11 @@ just that. It does not mean the pull request is missing. Say so and suggest
 trying again later. If the pull request comes from this repository, not a
 fork, you can go back to step 3 with its branch meanwhile, skipping step 4.
 
+A `RATE_LIMITED` error means too many pull request lookups in the last minute.
+Do not retry in a loop. For a pull request from this repository, go back to
+step 3 with its branch, skipping step 4. For a fork, wait a minute and ask
+once more, or tell the person to try again shortly.
+
 In step 6, compare against the pull request's head commit, not `HEAD`, unless
 its branch is checked out.
 
