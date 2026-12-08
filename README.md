@@ -85,6 +85,8 @@ Ask your agent "what time is it on the Chromatic server?". If it answers, you ar
 | `check-project-setup` | Checks that this repository is connected to the right Chromatic project |
 | `connect-project` | Finds your Chromatic project id and saves it to `chromatic.config.json` |
 
+**After a push.** The Chromatic MCP server tells your agent to wait for the new build with `chromatic_wait_for_build` and report it. Nothing runs on your machine on its own: the plugin ships no hooks and no scripts.
+
 ## 💬 Use it
 
 Ask in plain words:

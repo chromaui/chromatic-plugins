@@ -28,6 +28,10 @@ Then run `/mcp`, choose the Chromatic server, and sign in to chromatic.com in yo
 | `connect-project`, `check-project-setup` | Link this repository to its Chromatic project and check the setup |
 | `find-existing-component`, `reduce-snapshot-usage`, `query-chromatic` | Find components, cut snapshot usage, and answer other questions |
 
+## After a push
+
+The Chromatic MCP server tells the agent to wait for the new build with `chromatic_wait_for_build` and report it. Nothing runs on the machine on its own: the plugin ships no hooks and no scripts.
+
 ## Setup and data
 
 - `run-build` needs `chromatic` in the repository's dev dependencies, with the project token set up for the CLI as usual. The skills never read the token.
