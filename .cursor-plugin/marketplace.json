@@ -11,7 +11,16 @@
     {
       "name": "chromatic",
       "source": "plugins/chromatic",
-      "description": "Chromatic visual testing integration. Review visual changes, fix broken and flaky stories, check a branch is ready to merge, fix accessibility violations, and ask the Chromatic API anything else."
+      "description": "Chromatic visual testing integration. Review visual changes, fix broken and flaky stories, check a branch is ready to merge, fix accessibility violations, and ask the Chromatic API anything else.",
+      "mcpServers": {
+        "chromatic": {
+          "type": "http",
+          "url": "https://mcp.chromatic.com/mcp",
+          "auth": {
+            "CLIENT_ID": "cdf3737dff9d485485968e50b63fd8b4"
+          }
+        }
+      }
     }
   ]
 }
