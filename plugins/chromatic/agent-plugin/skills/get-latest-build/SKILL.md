@@ -36,8 +36,8 @@ two if the branch has no build or its latest build was skipped.
    build, compare the skipped build's commit, not the fallback's. If they
    differ, say the build is for an older commit. Right after a push the new
    build may not exist yet: do not call this tool again to wait for it. Call
-   `chromatic_wait_for_build` with the branch and the pushed commit, and
-   follow its `next`.
+   `chromatic_wait_for_build` with the branch and the pushed commit until the
+   build finishes, then continue with this skill.
 
 Explain the status in one sentence, with what to do next, from
 [references/build-states.md](references/build-states.md).
