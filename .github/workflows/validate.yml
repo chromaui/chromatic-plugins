@@ -65,9 +65,7 @@ jobs:
       # plugins/chromatic/agent-plugin is an Agent Plugins 1.0 package
       # (https://agent-plugins.org): Codex installs it, OpenAI's directory takes
       # it as a ZIP, and other agents that read the standard can install it too.
-      # Claude Code reads its skills from there through plugin.json, and keeps
-      # the hooks beside it, because OpenAI's directory refuses any package
-      # that contains hooks.
+      # Claude Code reads its skills from there through plugin.json.
       - name: The two folders agree
         run: |
           set -eu
@@ -108,7 +106,6 @@ jobs:
           for dir in agents rules commands; do
             test ! -e "$claude/$dir" || { echo "Cursor would load $claude/$dir on its own; keep it out of the Cursor plugin root"; exit 1; }
           done
-          test ! -e "$claude/hooks/hooks.json" || { echo "Cursor would load hooks/hooks.json on its own; keep the Claude hooks in hooks/claude-code.json"; exit 1; }
           logo=$(jq -er '.logo' "$cursor/plugin.json")
           test -f "$claude/$logo" || { echo "the Cursor logo path does not exist: $logo"; exit 1; }
           package_url=$(jq -er '.mcpServers.chromatic.url' "$package/mcp.json")
@@ -119,23 +116,22 @@ jobs:
           jq -e '[.mcpServers[] | has("auth")] | any | not' "$package/mcp.json" > /dev/null || { echo "the shared mcp.json must stay within the Agent Plugins schema, which has no auth field"; exit 1; }
 
       # OpenAI's directory refuses a package with lifecycle hooks or app
-      # references. Codex also loads hooks/hooks.json from a package without
-      # being told to. The hooks are for Claude Code only, which finds them
-      # through its own plugin.json.
-      - name: The package carries no hooks
+      # references, and Anthropic's directory takes hooks of any type only
+      # from Verified organizations. The plugin carries no hooks: what to do
+      # after a push comes from the MCP server, in every client.
+      - name: The plugin carries no hooks
         run: |
           set -eu
           package=plugins/chromatic/agent-plugin
-          found=$(find "$package" -iname '*hook*' -print)
-          test -z "$found" || { echo "hooks belong in plugins/chromatic/hooks, outside the package: $found"; exit 1; }
+          found=$(find plugins/chromatic -iname '*hook*' -print)
+          test -z "$found" || { echo "plugins/chromatic must carry no hooks: $found"; exit 1; }
+          jq -e 'has("hooks") | not' plugins/chromatic/.claude-plugin/plugin.json > /dev/null || { echo "the Claude Code manifest must not declare hooks"; exit 1; }
           jq -e '.extensions["com.openai"] | (has("hooks") or has("apps")) | not' "$package/plugin.json" > /dev/null || { echo "the package manifest must not declare hooks or apps"; exit 1; }
           test ! -e "$package/.app.json" || { echo "OpenAI's directory refuses a package with app references"; exit 1; }
           # Codex 0.166 drops an MCP server whose entry has an `extensions` key, even an
           # empty one. OpenAI's sign-in settings are added to the submission ZIP by hand
           # when it is built, never to the package.
           jq -e '[.mcpServers[] | has("extensions")] | any | not' "$package/mcp.json" > /dev/null || { echo "the package mcp.json must not carry extensions: Codex drops the server"; exit 1; }
-          hooks=$(jq -er '.hooks' plugins/chromatic/.claude-plugin/plugin.json)
-          jq -e '.hooks | length > 0' "plugins/chromatic/$hooks" > /dev/null
 
       # The limits OpenAI's upload checks, so a listing that would be refused
       # fails here first. Source: developers.openai.com/plugins/deploy/submission.
