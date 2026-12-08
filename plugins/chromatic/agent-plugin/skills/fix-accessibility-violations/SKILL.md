@@ -167,11 +167,9 @@ upstream, such as a branch with an open pull request: commit the fix and push
 it without asking. On the default branch, ask before pushing.
 
 Right after your own push the new build is `IN_PROGRESS`. That is expected,
-not a reason to stop. Keep checking `chromatic_get_latest_build` about every 30
-seconds until the build for your commit finishes. If a plain `sleep` is
-refused, wait another way the client allows, such as a scheduled wake-up or a
-loop that waits on a condition. Do not end the turn and ask the user to tell
-you when the build is done.
+not a reason to stop. Call `chromatic_wait_for_build` with the branch and the
+pushed commit, and follow its `next`. Do not end the turn and ask the user to
+tell you when the build is done.
 
 When the build has finished, call `chromatic_get_latest_build` again, then
 `chromatic_get_accessibility_diff` for the same story on the new build id. The

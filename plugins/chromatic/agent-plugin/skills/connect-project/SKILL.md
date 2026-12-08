@@ -82,13 +82,13 @@ the file so nobody is asked again.
      ```markdown
      ## Chromatic
 
-     This repository is tested by Chromatic. After pushing UI changes, check the Chromatic build for that commit, and before saying a branch can merge, check it is ready in Chromatic.
+     This repository is tested by Chromatic. After pushing UI changes, call chromatic_wait_for_build for that commit and follow its next, and before saying a branch can merge, check it is ready in Chromatic.
      If the Chromatic tools are missing, tell the person to sign in to the Chromatic MCP.
      ```
 
    Agents load that file in every session, whichever harness they run in and
-   whether or not a skill matches the request. Some harnesses run no plugin
-   hooks, so this is the one reminder that is always there.
+   whether or not a skill matches the request, so this is the one reminder
+   that is always there.
 
 This connects the project to the Chromatic MCP, the server that answers for
 builds and accessibility results. The published Storybook's own docs server is

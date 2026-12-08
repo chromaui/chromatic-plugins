@@ -4,10 +4,10 @@
 
 | Status        | Meaning                                                      | What to do next                                        |
 | ------------- | ------------------------------------------------------------ | ------------------------------------------------------ |
-| `ANNOUNCED`   | The CLI created the build; the Storybook is not uploaded yet | Wait                                                   |
-| `PUBLISHED`   | Uploaded, not ready for testing                              | Wait                                                   |
-| `PREPARED`    | Ready for testing, not started                               | Wait                                                   |
-| `IN_PROGRESS` | Testing stories now                                          | Wait                                                   |
+| `ANNOUNCED`   | The CLI created the build; the Storybook is not uploaded yet | Call `chromatic_wait_for_build` and follow its `next`  |
+| `PUBLISHED`   | Uploaded, not ready for testing                              | Call `chromatic_wait_for_build` and follow its `next`  |
+| `PREPARED`    | Ready for testing, not started                               | Call `chromatic_wait_for_build` and follow its `next`  |
+| `IN_PROGRESS` | Testing stories now                                          | Call `chromatic_wait_for_build` and follow its `next`  |
 | `SKIPPED`     | No stories were affected, so nothing ran                     | Read the last build that ran; do not link this one     |
 | `PASSED`      | Every test passed without changes                            | Nothing                                                |
 | `PENDING`     | At least one change is waiting for review                    | the `review-visual-changes` skill                      |

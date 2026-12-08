@@ -116,7 +116,8 @@ the fix from this report without reading the transcript.
 ### 6. Verify
 
 The fix is confirmed only by a new build. Offer the `run-build` skill for
-the fixed stories, or push and wait for CI. Then read the new build: every
+the fixed stories, or push and call `chromatic_wait_for_build` with the
+branch and the pushed commit, and follow its `next`. Then read the new build: every
 story from the group should be off the broken list. If one is still there,
 read its new error; it may be a different kind now.
 
