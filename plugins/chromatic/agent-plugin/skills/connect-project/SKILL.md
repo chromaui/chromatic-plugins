@@ -82,7 +82,7 @@ the file so nobody is asked again.
      ```markdown
      ## Chromatic
 
-     This repository is tested by Chromatic. After pushing UI changes, call chromatic_wait_for_build for that commit and follow its next, and before saying a branch can merge, check it is ready in Chromatic.
+     This repository is tested by Chromatic. After pushing UI changes, wait for the Chromatic build for that commit as the Chromatic MCP's instructions say, and before saying a branch can merge, check it is ready in Chromatic.
      If the Chromatic tools are missing, tell the person to sign in to the Chromatic MCP.
      ```
 

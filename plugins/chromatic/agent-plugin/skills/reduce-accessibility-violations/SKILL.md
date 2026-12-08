@@ -237,10 +237,12 @@ A fix is confirmed only by a new Chromatic build that ran against it.
 If you are on the default branch, create a branch for the fix and ask before
 pushing it. On a feature branch that already has an upstream, commit and push.
 
-Call `chromatic_wait_for_build` with the branch and the pushed commit until
-the build finishes, then continue with this skill; do not end the turn to ask
-the user to tell you when the build is done. Then check the branch the new build ran on, which is
-the fix branch when you made one, not the branch you started on:
+Call `chromatic_wait_for_build` with the branch and the pushed commit, and
+call again while its answer says to; do not end the turn to ask the user to
+tell you when the build is done. If it says to stop, tell the person what it
+says and stop. When it returns the finished build, finish this step first,
+even if its answer points to a review. Check the branch the new build ran on,
+which is the fix branch when you made one, not the branch you started on:
 
 - **When the view answers for that branch**, run the step 2 query for it with
   `filter: { rules: ["<rule>"] }`, passing the `rule` id exactly as step 2

@@ -12,7 +12,8 @@ fix them in the repository, and confirm on a new build.
 ## Before you start
 
 This skill reads the build through `chromatic_get_latest_build` and
-`chromatic_query`, and waits for a new one with `chromatic_wait_for_build`. If `chromatic_query` is not listed, say that the connected
+`chromatic_query`, and waits for a new one with `chromatic_wait_for_build`.
+If `chromatic_query` is not listed, say that the connected
 Chromatic MCP does not offer it yet, give the user the build's `webUrl`, where
 each error is shown, and stop. Never guess what broke from the source alone.
 
@@ -117,8 +118,10 @@ the fix from this report without reading the transcript.
 
 The fix is confirmed only by a new build. Offer the `run-build` skill for
 the fixed stories, or push and call `chromatic_wait_for_build` with the
-branch and the pushed commit until the build finishes, then continue with
-this skill. Then read the new build: every
+branch and the pushed commit, and call again while its answer says to. If it
+says to stop, tell the person what it says and stop. When it returns the
+finished build, finish this step first, even if its answer points to another
+skill. Read the new build: every
 story from the group should be off the broken list. If one is still there,
 read its new error; it may be a different kind now.
 

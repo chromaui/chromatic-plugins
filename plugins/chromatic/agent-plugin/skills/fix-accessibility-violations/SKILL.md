@@ -168,11 +168,13 @@ it without asking. On the default branch, ask before pushing.
 
 Right after your own push the new build is `IN_PROGRESS`. That is expected,
 not a reason to stop. Call `chromatic_wait_for_build` with the branch and the
-pushed commit until the build finishes, then continue with this skill. Do not
-end the turn and ask the user to tell you when the build is done.
+pushed commit, and call again while its answer says to. If it says to stop,
+tell the person what it says and stop. Do not end the turn and ask the user to
+tell you when the build is done.
 
-When the build has finished, call `chromatic_get_latest_build` again, then
-`chromatic_get_accessibility_diff` for the same story on the new build id. The
+When it returns the finished build, finish this step first, even if its answer
+points to a review. Call `chromatic_get_accessibility_diff` for the same story
+with the `id` of the build it returned. The
 fix took when the rule shows no regressions and the selectors you fixed are
 listed as resolved. The story may still appear in
 `chromatic_list_accessibility_changes` with a negative net count: that listing

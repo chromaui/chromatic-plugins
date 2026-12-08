@@ -35,9 +35,10 @@ two if the branch has no build or its latest build was skipped.
 6. Compare the build's `commit` with `git rev-parse HEAD`; after a skipped
    build, compare the skipped build's commit, not the fallback's. If they
    differ, say the build is for an older commit. Right after a push the new
-   build may not exist yet: do not call this tool again to wait for it. Call
-   `chromatic_wait_for_build` with the branch and the pushed commit until the
-   build finishes, then continue with this skill.
+   build may not exist yet: do not call `chromatic_get_latest_build` again to
+   wait for it. Call `chromatic_wait_for_build` with the branch and the pushed
+   commit, and call again while its answer says to. Then report the build it
+   returns, or what it says, and do what its answer says next.
 
 Explain the status in one sentence, with what to do next, from
 [references/build-states.md](references/build-states.md).
