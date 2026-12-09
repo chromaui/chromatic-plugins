@@ -28,9 +28,9 @@ Then run `/mcp`, choose the Chromatic server, and sign in to chromatic.com in yo
 | `connect-project`, `check-project-setup` | Link this repository to its Chromatic project and check the setup |
 | `find-existing-component`, `reduce-snapshot-usage`, `query-chromatic` | Find components, cut snapshot usage, and answer other questions |
 
-## Hooks
+## After a push
 
-The plugin has two prompt hooks and no scripts. After `git push` or `gh pr create`, in a repository that uses Chromatic, they remind the agent to check the new build. In any other repository they do nothing.
+The Chromatic MCP server tells the agent to wait for the new build with `chromatic_wait_for_build` and report it. Nothing runs on the machine on its own: the plugin ships no hooks and no scripts.
 
 ## Setup and data
 

@@ -65,9 +65,7 @@ jobs:
       # plugins/chromatic/agent-plugin is an Agent Plugins 1.0 package
       # (https://agent-plugins.org): Codex installs it, OpenAI's directory takes
       # it as a ZIP, and other agents that read the standard can install it too.
-      # Claude Code reads its skills from there through plugin.json, and keeps
-      # the hooks beside it, because OpenAI's directory refuses any package
-      # that contains hooks.
+      # Claude Code reads its skills from there through plugin.json.
       - name: The two folders agree
         run: |
           set -eu
@@ -90,52 +88,58 @@ jobs:
       # dynamic registration. The standard's mcp.json has no auth field, an
       # invalid one turns off MCP in every agent, and the standard requires
       # client-specific files to stay out of the package except in a
-      # reverse-domain folder, which Cursor does not read. So, like Claude
-      # Code, Cursor gets its own manifest in plugins/chromatic, outside the
-      # package, that reads the package's skills and its own MCP config.
+      # reverse-domain folder, which Cursor does not read. Anthropic's
+      # directory reviews plugins/chromatic and refuses another client's
+      # sign-in config there. So Cursor's manifest in plugins/chromatic reads
+      # only the package's skills, and its MCP config with the static client
+      # lives inline in the Cursor marketplace entry, which Cursor merges
+      # into the manifest (cursor.com/docs/reference/plugins, "Plugin entry
+      # fields" and "How resolution works").
       - name: Cursor signs in with the static client
         run: |
           set -eu
           claude=plugins/chromatic
           package=plugins/chromatic/agent-plugin
           cursor="$claude/.cursor-plugin"
+          entry='.plugins[0]'
           test ! -e "$package/.cursor-plugin" || { echo "client files stay out of the Agent Plugins package; Cursor's manifest lives in $cursor"; exit 1; }
           jq -e '.plugins | map(.source) == ["plugins/chromatic"]' .cursor-plugin/marketplace.json > /dev/null || { echo "the Cursor marketplace must point at plugins/chromatic"; exit 1; }
           jq -e '.skills == "./agent-plugin/skills/"' "$cursor/plugin.json" > /dev/null || { echo "the Cursor manifest must read its skills from the package"; exit 1; }
-          mcp=$(jq -er '.mcpServers' "$cursor/plugin.json")
-          test "$mcp" = "./.cursor-plugin/mcp.json" || { echo "the Cursor manifest must read its MCP config from .cursor-plugin/mcp.json"; exit 1; }
-          jq -e 'has("hooks") | not' "$cursor/plugin.json" > /dev/null || { echo "the hooks are written for Claude Code; Cursor must not load them"; exit 1; }
+          jq -e '(has("mcpServers") or has("hooks")) | not' "$cursor/plugin.json" > /dev/null || { echo "the Cursor manifest must not declare mcpServers (the marketplace entry carries them, and the manifest would win) or hooks"; exit 1; }
+          test "$(ls -A "$cursor")" = "plugin.json" || { echo "$cursor holds only plugin.json; Cursor's MCP config lives in .cursor-plugin/marketplace.json"; exit 1; }
+          test ! -e "$claude/mcp.json" || { echo "Cursor would load $claude/mcp.json on its own"; exit 1; }
           for dir in agents rules commands; do
             test ! -e "$claude/$dir" || { echo "Cursor would load $claude/$dir on its own; keep it out of the Cursor plugin root"; exit 1; }
           done
-          test ! -e "$claude/hooks/hooks.json" || { echo "Cursor would load hooks/hooks.json on its own; keep the Claude hooks in hooks/claude-code.json"; exit 1; }
           logo=$(jq -er '.logo' "$cursor/plugin.json")
           test -f "$claude/$logo" || { echo "the Cursor logo path does not exist: $logo"; exit 1; }
           package_url=$(jq -er '.mcpServers.chromatic.url' "$package/mcp.json")
-          cursor_url=$(jq -er '.mcpServers.chromatic.url' "$cursor/mcp.json")
+          cursor_url=$(jq -er "$entry.mcpServers.chromatic.url" .cursor-plugin/marketplace.json)
           test "$package_url" = "$cursor_url" || { echo "the MCP URLs disagree: $package_url vs $cursor_url"; exit 1; }
-          jq -e '.mcpServers.chromatic.auth.CLIENT_ID | test("^[0-9a-f]{32}$")' "$cursor/mcp.json" > /dev/null || { echo "the Cursor MCP config needs auth.CLIENT_ID, or Cursor cannot sign in"; exit 1; }
-          jq -e '.mcpServers.chromatic.auth | has("CLIENT_SECRET") | not' "$cursor/mcp.json" > /dev/null || { echo "the client is public; never ship a client secret"; exit 1; }
+          jq -e "$entry.mcpServers.chromatic.auth.CLIENT_ID | test(\"^[0-9a-f]{32}$\")" .cursor-plugin/marketplace.json > /dev/null || { echo "the Cursor marketplace entry needs auth.CLIENT_ID, or Cursor cannot sign in"; exit 1; }
+          jq -e "$entry.mcpServers.chromatic.auth | has(\"CLIENT_SECRET\") | not" .cursor-plugin/marketplace.json > /dev/null || { echo "the client is public; never ship a client secret"; exit 1; }
           jq -e '[.mcpServers[] | has("auth")] | any | not' "$package/mcp.json" > /dev/null || { echo "the shared mcp.json must stay within the Agent Plugins schema, which has no auth field"; exit 1; }
+          jq -e '[.mcpServers[] | has("auth") or has("oauth")] | any | not' "$claude/.mcp.json" > /dev/null || { echo "Anthropic's directory refuses sign-in config in $claude/.mcp.json"; exit 1; }
+          found=$(grep -rliE 'client_?id' "$claude" || true)
+          test -z "$found" || { echo "Anthropic's directory refuses another client's sign-in config in $claude: $found"; exit 1; }
 
       # OpenAI's directory refuses a package with lifecycle hooks or app
-      # references. Codex also loads hooks/hooks.json from a package without
-      # being told to. The hooks are for Claude Code only, which finds them
-      # through its own plugin.json.
-      - name: The package carries no hooks
+      # references, and Anthropic's directory takes hooks of any type only
+      # from Verified organizations. The plugin carries no hooks: what to do
+      # after a push comes from the MCP server, in every client.
+      - name: The plugin carries no hooks
         run: |
           set -eu
           package=plugins/chromatic/agent-plugin
-          found=$(find "$package" -iname '*hook*' -print)
-          test -z "$found" || { echo "hooks belong in plugins/chromatic/hooks, outside the package: $found"; exit 1; }
+          found=$(find plugins/chromatic -iname '*hook*' -print)
+          test -z "$found" || { echo "plugins/chromatic must carry no hooks: $found"; exit 1; }
+          jq -e 'has("hooks") | not' plugins/chromatic/.claude-plugin/plugin.json > /dev/null || { echo "the Claude Code manifest must not declare hooks"; exit 1; }
           jq -e '.extensions["com.openai"] | (has("hooks") or has("apps")) | not' "$package/plugin.json" > /dev/null || { echo "the package manifest must not declare hooks or apps"; exit 1; }
           test ! -e "$package/.app.json" || { echo "OpenAI's directory refuses a package with app references"; exit 1; }
           # Codex 0.166 drops an MCP server whose entry has an `extensions` key, even an
           # empty one. OpenAI's sign-in settings are added to the submission ZIP by hand
           # when it is built, never to the package.
           jq -e '[.mcpServers[] | has("extensions")] | any | not' "$package/mcp.json" > /dev/null || { echo "the package mcp.json must not carry extensions: Codex drops the server"; exit 1; }
-          hooks=$(jq -er '.hooks' plugins/chromatic/.claude-plugin/plugin.json)
-          jq -e '.hooks | length > 0' "plugins/chromatic/$hooks" > /dev/null
 
       # The limits OpenAI's upload checks, so a listing that would be refused
       # fails here first. Source: developers.openai.com/plugins/deploy/submission.
