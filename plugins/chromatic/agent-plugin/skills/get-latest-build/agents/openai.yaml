@@ -1,8 +1,8 @@
 interface:
   display_name: "Latest Chromatic build"
-  short_description: "Report the latest Chromatic build for this branch."
+  short_description: "Report the latest Chromatic build for a branch or pull request."
   brand_color: "#FF4785"
-  default_prompt: "What is the latest Chromatic build on this branch?"
+  default_prompt: "What is the latest Chromatic build on this branch or pull request?"
 
 policy:
   # Safe to trigger implicitly: a single read of the build.
