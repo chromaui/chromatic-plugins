@@ -1,6 +1,6 @@
 ---
 name: explain-snapshot-usage
-description: Compares a Chromatic account's snapshot usage in one billing cycle with the cycle before, and explains the change as more or fewer builds, more or fewer snapshots per build, and for this project's default branch, new stories, modes and browsers. Use when the user asks why Chromatic usage, snapshots or the bill went up or down, how this month compares with last month, or how many builds or snapshots the account used this billing period. Not for cutting snapshots; hand off to reduce-snapshot-usage for that.
+description: Compares a Chromatic account's snapshot usage in one billing cycle with the cycle before, and explains the change as more or fewer builds, more or fewer snapshots per build, and for this project's default branch, new stories, modes and browsers. Use when the user asks why Chromatic usage, snapshots or the bill went up or down since last month or an earlier period, how this billing period compares with the last, or how many builds or snapshots the account has been billed this period. Not for why a project uses so many snapshots, where they go, or how to use fewer; use reduce-snapshot-usage for those.
 ---
 
 # Explain snapshot usage
@@ -65,7 +65,9 @@ query BillingPeriods($projectId: ID!) {
 
 - **`billingPeriods` is null.** This login is not a member of the account
   that owns the project, so Chromatic does not show it the account's billing.
-  Say so and stop.
+  Say so, give no usage figures, and follow the `reduce-snapshot-usage` skill
+  instead: it shows where one build's snapshots go and needs no billing
+  access.
 - **An empty list.** The account has no metered plan, such as a free one.
   Compare the last 30 days with the 30 before, and say they are not billing
   periods.
