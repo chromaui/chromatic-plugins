@@ -14,7 +14,7 @@
 | `ACCEPTED`    | Every change was accepted                                    | Nothing                                                |
 | `DENIED`      | At least one change was denied                               | Fix what was denied, then build again                  |
 | `BROKEN`      | Stories failed to render                                     | the `fix-broken-stories` skill                         |
-| `FAILED`      | A Chromatic infrastructure error, usually transient          | Rerun the build; nothing in the repository causes this |
+| `FAILED`      | A Chromatic infrastructure error, usually transient          | Offer to rerun it; nothing in the repository causes this |
 | `CANCELLED`   | Cancelled before it finished                                 | Build again if a result is needed                      |
 
 ## Result, once complete
