@@ -162,9 +162,14 @@ for already in the code, any of these:
 
 A fix is only confirmed once a new Chromatic build has run against it.
 
-Pushing is your job when you are on a feature branch that already has an
-upstream, such as a branch with an open pull request: commit the fix and push
-it without asking. On the default branch, ask before pushing.
+A push is what starts that build, and you push only with the person's yes.
+When their own message in this conversation asked you to push the fix, as in
+"fix it and push it to the pull request", that request is their yes: commit
+the fix and push it to that branch. Otherwise, tell them which files the
+commit holds and which branch it goes to, ask, and wait for their answer. If
+they would rather push it themselves, wait for them to say it is pushed. On
+the default branch, create a branch for the fix and ask before pushing it,
+even if they asked for a push.
 
 Right after your own push the new build is `IN_PROGRESS`. That is expected,
 not a reason to stop. Call `chromatic_wait_for_build` with the branch and the
