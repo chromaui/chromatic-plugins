@@ -5,8 +5,8 @@ interface:
   default_prompt: "Show me the worst accessibility violations left on our default branch in Chromatic."
 
 policy:
-  # Safe to trigger implicitly: the rankings are read-only, a fix pushes only
-  # to a feature branch, and the skill asks before pushing anything else.
+  # Safe to trigger implicitly: the rankings are read-only, and a fix is
+  # pushed only when the person asks for the push or says yes to it.
   allow_implicit_invocation: true
 
 dependencies:
