@@ -78,6 +78,7 @@ Ask your agent "what time is it on the Chromatic server?". If it answers, you ar
 | `reduce-accessibility-violations` | Ranks the accessibility violations your project still has, worst first, and fixes them one rule at a time |
 | `address-review-feedback` | Turns reviewer comments on a build into changes and draft replies |
 | `triage-flaky-stories` | Finds unstable and quarantined stories and fixes what makes them flaky |
+| `explain-snapshot-usage` | Compares this billing period's snapshots with the last one and explains what changed |
 | `reduce-snapshot-usage` | Shows where your snapshots go and proposes story changes that use fewer |
 | `find-existing-component` | Checks your repository and published Storybook for a component before a new one is built |
 | `run-build` | Runs a Chromatic build for just the stories you are changing |
