@@ -1,6 +1,6 @@
 ---
 name: reduce-snapshot-usage
-description: Shows where a Chromatic project's snapshots go, by component, story, mode and browser, and proposes story parameter changes that cut them without losing coverage the team relies on. Use when the user asks why Chromatic uses so many snapshots, how many snapshots the project uses, how to use fewer snapshots or stay under the plan, why a build was limited and took no snapshots, or which stories cost the most to test. Not for how usage changed between billing periods; use explain-snapshot-usage for that.
+description: Explains why a Chromatic project uses so many snapshots. Shows where they go, by component, story, mode and browser, and proposes story parameter changes that use fewer without losing coverage the team relies on. Use when the user asks why they are using so many snapshots or why usage is so high, where the snapshots go, how many snapshots the project uses, how to use fewer snapshots or stay under the plan, why a build was limited and took no snapshots, or which stories cost the most to test. For a change between two billing periods, use explain-snapshot-usage.
 ---
 
 # Reduce snapshot usage

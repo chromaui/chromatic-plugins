@@ -1,6 +1,6 @@
 ---
 name: explain-snapshot-usage
-description: Compares a Chromatic account's snapshot usage in one billing period with the period before, and explains the change as more or fewer builds, more or fewer snapshots per build, and on a one-project account, new stories, modes and browsers. Use only when the user asks why Chromatic usage or snapshots went up, went down or changed since last month or an earlier billing period, or how this billing period compares with the last. Not for why a project uses so many snapshots, where they go, how many it uses, or how to use fewer; use reduce-snapshot-usage for those.
+description: Explains a change in Chromatic usage between billing periods. Compares this period with the last and finds whether more or fewer builds, more or fewer snapshots per build, or on a one-project account, new stories, modes and browsers caused it. Use only for a change over time, when the user says usage went up, jumped, dropped or changed this month, this billing period or since the last one, asks how this period compares with the last, or asks whether something they added or changed, such as modes, stories, browsers or more builds, caused a rise. Run it before reading any code, even when the user names the change they suspect. With no earlier period to compare, use reduce-snapshot-usage.
 ---
 
 # Explain snapshot usage
@@ -10,6 +10,12 @@ period. This skill compares two periods and explains the change. It reads and
 reports; it changes nothing.
 
 ## Before you start
+
+This skill answers how usage changed over time: between billing periods, or
+since a change the user made. If the question names no earlier period and no
+change, such as why the project uses so many snapshots or how to use fewer,
+stop here and run the `reduce-snapshot-usage` skill now instead, before any
+query.
 
 This skill needs `chromatic_query` and `chromatic_server_time`. If
 `chromatic_query` is not listed, say that the connected Chromatic MCP does not
@@ -75,9 +81,10 @@ query BillingPeriods($projectId: ID!) {
 
 - **`billingPeriods` is null.** This login can't see the account's billing:
   it is not a member of the account, or the account uses SAML single sign-on
-  and the login's role is below Billing. Say so, give no usage figures, and
-  follow the `reduce-snapshot-usage` skill instead: it shows where one
-  build's snapshots go and needs no billing access.
+  and the login's role is below Billing. Say so, give no usage figures, then
+  run the `reduce-snapshot-usage` skill now, in this same turn: it shows
+  where one build's snapshots go and needs no billing access. Do not ask
+  whether to run it or offer it as a choice.
 - **An empty list.** The account has no metered plan, such as a free one.
   Compare the last 30 days with the 30 before, and say they are not billing
   periods.
