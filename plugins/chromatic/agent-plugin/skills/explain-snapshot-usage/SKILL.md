@@ -1,6 +1,6 @@
 ---
 name: explain-snapshot-usage
-description: Compares a Chromatic account's snapshot usage in one billing cycle with the cycle before, and explains the change as more or fewer builds, more or fewer snapshots per build, and for this project's default branch, new stories, modes and browsers. Use when the user asks why Chromatic usage, snapshots or the bill went up or down since last month or an earlier period, how this billing period compares with the last, or how many builds or snapshots the account has been billed this period. Not for why a project uses so many snapshots, where they go, or how to use fewer; use reduce-snapshot-usage for those.
+description: Compares a Chromatic account's snapshot usage in one billing period with the period before, and explains the change as more or fewer builds, more or fewer snapshots per build, and on a one-project account, new stories, modes and browsers. Use only when the user asks why Chromatic usage or snapshots went up, went down or changed since last month or an earlier billing period, or how this billing period compares with the last. Not for why a project uses so many snapshots, where they go, how many it uses, or how to use fewer; use reduce-snapshot-usage for those.
 ---
 
 # Explain snapshot usage
@@ -23,6 +23,10 @@ and stop:
 > permission. Reconnect Chromatic and approve it again; if the call is still
 > refused afterwards, Chromatic does not offer that permission to this
 > connection yet.
+
+If a call fails for any other reason, such as Chromatic failing to read the
+billing period, say that the usage could not be read and quote the error.
+Give no figures, and do not guess or fall back to other ranges.
 
 Read `projectId` from `chromatic.config.json` at the repository root. If it is
 missing, follow the `connect-project` skill first.
@@ -47,10 +51,16 @@ Call `chromatic_query` with:
 ```graphql
 query BillingPeriods($projectId: ID!) {
   project(id: $projectId) {
+    name
     defaultBranchName
     account {
       name
       billingUrl
+      suspensionReason
+      projects(limit: 2) {
+        id
+        name
+      }
       billingPeriods(first: 3) {
         nodes {
           from
@@ -63,24 +73,34 @@ query BillingPeriods($projectId: ID!) {
 }
 ```
 
-- **`billingPeriods` is null.** This login is not a member of the account
-  that owns the project, so Chromatic does not show it the account's billing.
-  Say so, give no usage figures, and follow the `reduce-snapshot-usage` skill
-  instead: it shows where one build's snapshots go and needs no billing
-  access.
+- **`billingPeriods` is null.** This login can't see the account's billing:
+  it is not a member of the account, or the account uses SAML single sign-on
+  and the login's role is below Billing. Say so, give no usage figures, and
+  follow the `reduce-snapshot-usage` skill instead: it shows where one
+  build's snapshots go and needs no billing access.
 - **An empty list.** The account has no metered plan, such as a free one.
   Compare the last 30 days with the 30 before, and say they are not billing
   periods.
 - **Periods.** They come newest first. Use the periods the user named. Without
-  one, compare the period in progress, so far, with the same number of days
-  from the start of the period before. Take "now" from
-  `chromatic_server_time`. Under 7 days into the current period, compare the
-  two latest finished periods instead, and say why. If there is no earlier
-  period to compare with, say so and report the one period alone.
+  one, compare the period in progress so far with the same stretch of the
+  period before. Take "now" from `chromatic_server_time`, the server's clock,
+  not this machine's:
+  - Current range: `{ from: current.from, to: now }`. It ends at now, never
+    at the period's own `to`, which is still in the future.
+  - Previous range: from `previous.from` for as long as the current range
+    has run, `(now - current.from)`, but no later than `previous.to`.
+
+  Under 7 days into the current period, compare the two latest finished
+  periods instead, each from its own `from` to its own `to`, and say why. Say
+  when the two periods differ in length. If there is no earlier period to
+  compare with, say so and report the one period alone.
 
 Periods and usage ranges share one rule: `from` is exclusive and `to` is
-inclusive. A range is at most 90 days long and cannot start before
-2024-08-01, the day Chromatic started recording usage.
+inclusive. A range cannot start before 2024-08-01, the day Chromatic started
+recording usage, and is at most 90 days long. For a longer range, such as a
+quarterly period, split it into back-to-back pieces of 90 days or less, each
+starting at the previous piece's `to`. Query each piece and add up their
+`buildCount`, `skippedBuildCount` and `totalBilled`.
 
 ### 2. Compare the totals
 
@@ -113,7 +133,8 @@ query UsageCompared(
 }
 ```
 
-The API allows one alias per query, so keep `previous` as the only one.
+The API allows one alias per query, so keep `previous` as the only one. When
+a range is split into pieces, query the extra pieces in further calls.
 
 `totalBilled` is the billed snapshots, with TurboSnap's discount already
 applied. `buildCount` is the builds billed; `skippedBuildCount` is the builds
@@ -125,23 +146,30 @@ split below.
 Split the change in `totalBilled` into its two causes. With builds `B` and
 snapshots per build `S`, previous period `0` and current `1`:
 
-- From the number of builds: `(B1 - B0) × S0`
-- From snapshots per build: `B1 × (S1 - S0)`
+- From the number of builds: `(B1 - B0) × (S0 + S1) / 2`
+- From snapshots per build: `(S1 - S0) × (B0 + B1) / 2`
 
-The two parts add up to the whole change. Name the bigger one as the main
+This midpoint split gives each cause half of the part where both changed, so
+the two parts add up exactly to the whole change, `B1 × S1 - B0 × S0`, and
+neither depends on which is counted first. Name the bigger part as the main
 cause.
 
-These are the whole account's numbers, every project in it. Say so if the
-account has more than this project.
+These are the whole account's numbers, every project in it. If step 1 listed
+more than one project, say so.
 
 ### 3. Compare a build from each period
 
 Skip this step when snapshots per build moved by less than 5%: the number of
 builds explains the change.
 
-Otherwise compare one build on the project's default branch from each period.
-A build holds every story's tests, TurboSnap or not, so any finished one shows
-the mix. Use `defaultBranchName` from step 1; if it is null, ask which branch
+Run it only when step 1 listed exactly one project. With more than one, the
+totals cover every project, and one project's builds cannot explain them.
+Skip it and say why, unless the user says this project is the one that
+changed; then run it and say the table covers only this project, by name.
+
+Compare one build on the project's default branch from each period. A build
+holds every story's tests, TurboSnap or not, so any finished one shows the
+mix. Use `defaultBranchName` from step 1; if it is null, ask which branch
 to use.
 
 For a range that ends now, take the latest build:
@@ -169,41 +197,13 @@ query LatestBuild($projectId: ID!, $branch: String!) {
 }
 ```
 
-For a range that has ended, the API has no list of builds by date. Find the
-build by its number, which rises with time:
-
-```graphql
-query BuildByNumber($projectId: ID!, $number: Int!) {
-  project(id: $projectId) {
-    build(number: $number) {
-      number
-      branch
-      status
-      createdAt
-      isLimited
-      browsers {
-        key
-      }
-      ... on CompletedBuild {
-        webUrl
-        specCount
-        testCount
-      }
-    }
-  }
-}
-```
-
-Search between 1 and the latest build's number, halving the range each time,
-for the highest number created on or before the range's `to`. From there,
-step down one number at a time until a build is on the default branch, has
-one of the statuses above and is not limited. Skip a number that returns
-null. Stop when a build was created on or before the range's `from`, or after
-20 steps: say no build was found for that period, and report steps 1 and 2
-without this one.
+For a range that has ended, the API has no list of builds by date. Find one
+by its number, as
+[references/find-build-by-date.md](references/find-build-by-date.md) shows.
+It leaves out local builds, which `lastBuild` leaves out on its own.
 
 A build with `isLimited` true took no snapshots, so it shows no mix. If the
-latest build is limited, search back from its number the same way.
+latest build is limited, look back from its number the same way.
 
 For each build, report:
 
@@ -249,8 +249,21 @@ snapshots to whole numbers. Add step 3's table when you ran it.
 
 Say what the API cannot tell yet: how much TurboSnap saved, how often it
 bailed and why, and how the snapshots split between visual, accessibility and
-mobile. Do not infer them from other numbers. Link `billingUrl`: the billing
-page is the invoice, and can differ slightly from `totalBilled`.
+mobile. Do not infer them from other numbers.
+
+When usage went down, check whether Chromatic stopped taking snapshots before
+calling it a saving. A suspended account takes none. If step 1's
+`suspensionReason` is set, say the account is suspended and why:
+`EXCEEDED_THRESHOLD` means it used its included snapshots, `PAYMENT_REQUIRED`
+means a payment is due, and `OTHER` means to contact Chromatic support. It
+shows only whether the account is suspended now, not whether it was earlier
+in the period. A limited build in step 3 points the same way.
+
+These figures are usage, not the invoice. Link `billingUrl` for the invoice,
+and say that it can differ from `totalBilled`: the plan includes some
+snapshots, overage above them may be capped, and a subscription shared with
+other accounts is billed for all of them, while these figures cover this
+account only.
 
 If the user wants to bring usage down, follow the `reduce-snapshot-usage`
 skill next. It shows where a build's snapshots go and proposes story changes.
