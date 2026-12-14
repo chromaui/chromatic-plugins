@@ -125,12 +125,13 @@ is marked current yet. Say when the two periods differ in length. If there is
 only one period to use, say so and report it alone.
 
 Periods and usage ranges share one rule: `from` is exclusive and `to` is
-inclusive. A range cannot start more than 18 months ago, and is at most 90
+inclusive. A range cannot start before 1 August 2024, and is at most 90
 days long. Billing is monthly, so a billing period always fits. If the user
 asks for a longer range, split it into back-to-back pieces of 90 days or less,
 each starting at the previous piece's `to`. Query each piece and add up their
 `buildCount`, `skippedBuildCount` and `totalBilled`. If they ask for a range
-that starts earlier than 18 months ago, start it there and say so.
+that starts before 1 August 2024, start it there and say so: Chromatic has no
+usage from before then.
 
 ### 2. Read the totals
 
