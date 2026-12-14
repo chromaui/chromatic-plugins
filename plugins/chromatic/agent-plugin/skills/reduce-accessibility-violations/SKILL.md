@@ -234,8 +234,14 @@ after: "<endCursor>")`: its cursors are only good for that rule.
 
 A fix is confirmed only by a new Chromatic build that ran against it.
 
-If you are on the default branch, create a branch for the fix and ask before
-pushing it. On a feature branch that already has an upstream, commit and push.
+A push is what starts that build, and you push only with the person's yes.
+When their own message in this conversation asked you to push the fix, as in
+"fix it and push it to the pull request", that request is their yes: commit
+the fix and push it to that branch. Otherwise, tell them which files the
+commit holds and which branch it goes to, ask, and wait for their answer. If
+they would rather push it themselves, wait for them to say it is pushed. On
+the default branch, create a branch for the fix and ask before pushing it,
+even if they asked for a push.
 
 Call `chromatic_wait_for_build` with the branch and the pushed commit, and
 call again while its answer says to; do not end the turn to ask the user to

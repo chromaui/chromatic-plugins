@@ -7,7 +7,7 @@ own fields first; they usually name the limit that was hit.
 | Kind                       | What happened                                                   | Where to look                                                                                                              |
 | -------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `FAILED_JS`                | The story's JavaScript threw while the story was being set up   | `error` holds the thrown error. Look for browser APIs the capture browser lacks, and for build configuration (Babel, Vite) |
-| `JS_ERROR`                 | An internal error in Chromatic's capture infrastructure         | Rerun the build. If it repeats, report `error` and `links.errorsJson` to the user rather than changing code                |
+| `JS_ERROR`                 | An internal error in Chromatic's capture infrastructure         | Offer to rerun the build. If it repeats, report `error` and `links.errorsJson` to the user rather than changing code                |
 | `INTERACTION_FAILURE`      | A `play` function step failed or an assertion did not hold      | `error.message` is the failing step. Fix the component or the test, whichever is wrong                                     |
 | `RENDER_TIMEOUT`           | The story did not finish rendering in `timeoutMs`               | Data that never resolves, a loader waiting on the network, an infinite render loop                                         |
 | `INTERACTION_TEST_TIMEOUT` | The `play` function did not finish in `timeoutMs`               | A `waitFor` or `findBy` that never matches, a missing mock                                                                 |
@@ -42,6 +42,6 @@ https://www.chromatic.com/docs/delay when you do.
 ## Not the story's fault
 
 - A test with status `FAILED` (not `BROKEN`) is a Chromatic infrastructure
-  error. Nothing in the repository causes it. Rerun the build.
+  error. Nothing in the repository causes it. Offer to rerun the build.
 - A build with status `FAILED` is the same at the build level.
 - A capture with result `SYSTEM_ERROR` is Chromatic's, not the story's.
