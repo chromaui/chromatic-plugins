@@ -55,7 +55,7 @@ Snapshot usage:
 Call `chromatic_query` with:
 
 ```graphql
-query BillingPeriods($projectId: ID!, $after: String) {
+query BillingPeriods($projectId: ID!, $after: ID) {
   project(id: $projectId) {
     name
     account {
