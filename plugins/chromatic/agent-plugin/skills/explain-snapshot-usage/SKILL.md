@@ -188,7 +188,8 @@ neither depends on which is counted first. Name the bigger part as the main
 cause.
 
 These are the whole account's numbers, every project in it. If step 1 listed
-more than one project, say so.
+more than one project, say so, and say that the API cannot split the
+account's usage by project, so the change may not be in this one.
 
 ### 3. Report and hand off
 
