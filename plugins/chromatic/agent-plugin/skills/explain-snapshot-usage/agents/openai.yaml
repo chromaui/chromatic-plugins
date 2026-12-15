@@ -1,6 +1,6 @@
 interface:
   display_name: "Explain snapshot usage"
-  short_description: "Report this billing period's Chromatic snapshots, compare them with the last one, and explain what changed."
+  short_description: "Report this period's Chromatic snapshots and overage, compare with the last, and explain the change."
   brand_color: "#FF4785"
   default_prompt: "Why did our Chromatic snapshot usage change since last billing period?"
 
