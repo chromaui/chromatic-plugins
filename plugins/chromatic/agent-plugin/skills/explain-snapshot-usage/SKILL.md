@@ -253,8 +253,8 @@ snapshots to whole numbers.
 
 The API cannot tell which stories, modes or browsers changed, whether the mix
 of branch builds changed, or how often TurboSnap bailed or why. Say so when it
-matters, and do not pick one from the
-user's guess or infer it from other numbers.
+matters, and do not pick one from the user's guess or infer it from other
+numbers.
 
 Give the plan figures of each period from step 1. In a comparison, give them
 for each whole period, not for the stretch compared, and say so. With no
