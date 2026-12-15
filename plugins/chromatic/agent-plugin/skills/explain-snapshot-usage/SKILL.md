@@ -1,20 +1,21 @@
 ---
 name: explain-snapshot-usage
-description: Reports a Chromatic account's billed snapshots in a billing period, and explains a change between periods by splitting it between more or fewer builds and more or fewer snapshots per build. Use when the user asks how many snapshots they have used this month or this billing period, says usage went up, jumped, dropped or changed, asks how this period compares with the last, or asks whether something they added or changed, such as modes, stories, browsers or more builds, caused a rise. Run it before reading any code, even when the user names the change they suspect. For where one build's snapshots go, or how to use fewer, use reduce-snapshot-usage.
+description: Reports a Chromatic account's billed snapshots, included snapshots and overage in a billing period, and explains a change between periods by splitting it between more or fewer builds and more or fewer snapshots per build. Use when the user asks how many snapshots they have used this month or this billing period, how many their plan includes, whether they are over it or what the overage costs, says usage went up, jumped, dropped or changed, asks how this period compares with the last, or asks whether something they added or changed, such as modes, stories, browsers or more builds, caused a rise. Run it before reading any code, even when the user names the change they suspect. For where one build's snapshots go, or how to use fewer, use reduce-snapshot-usage.
 ---
 
 # Explain snapshot usage
 
 Chromatic bills an account for the snapshots its builds take in each billing
-period. This skill reports a period's billed snapshots, compares two periods
-and explains the change. It reads and reports; it changes nothing.
+period. This skill reports a period's billed snapshots, included snapshots
+and overage, compares two periods and explains the change. It reads and
+reports; it changes nothing.
 
 ## Before you start
 
 This skill reads the account's billed snapshots by billing period. If the
-user asks only how many snapshots they have used, this month or in a period
-they name, report that one period: run steps 1 and 2 for it alone and skip
-the comparison. If the question names no period and no change, such as why
+user asks only how many snapshots they have used, or about included snapshots
+or overage, this month or in a period they name, report that one period and
+skip the comparison. If the question names no period and no change, such as why
 the project uses so many snapshots or how to use fewer, stop here and run the
 `reduce-snapshot-usage` skill now instead, before any query.
 
@@ -71,6 +72,25 @@ query BillingPeriods($projectId: ID!, $after: ID) {
           from
           to
           isCurrent
+          includedSnapshots
+          overageBilledSnapshots
+          overageCost {
+            amount
+            currency
+          }
+          usage {
+            buildCount
+            skippedBuildCount
+            totalBilled
+            capturedCount
+            turboCopiedCount
+            capturedBilled
+            turboCopiedBilled
+            visualBilled
+            accessibilityBilled
+            webBilled
+            mobileBilled
+          }
         }
         pageInfo {
           hasNextPage
@@ -96,12 +116,13 @@ query BillingPeriods($projectId: ID!, $after: ID) {
 - **Periods.** They come newest first. Only a period with `isCurrent` true is
   in progress; right after a period ends, the first one listed can be the
   finished one, before the new one appears. "This month" and "this billing
-  period" mean the period with `isCurrent` true.
+  period" mean the period with `isCurrent` true. Each period carries its own
+  `usage`: for the period in progress, the usage so far.
 
 Take "now" from `chromatic_server_time`, the server's clock, not this
-machine's. The range for the period in progress is
-`{ from: current.from, to: now }`. It ends at now, never at the period's own
-`to`, which is still in the future.
+machine's. The period in progress has run from `current.from` to now. Its
+`to`, and its `usage.to`, are still in the future: give its dates as
+`current.from` to now.
 
 **A period the user named.** A month means the period whose `from` falls in
 it. If it is older than the last period listed and `hasNextPage` is true,
@@ -129,45 +150,46 @@ inclusive. A range cannot start before 1 August 2024, and is at most 90
 days long. Billing is monthly, so a billing period always fits. If the user
 asks for a longer range, split it into back-to-back pieces of 90 days or less,
 each starting at the previous piece's `to`. Query each piece and add up their
-`buildCount`, `skippedBuildCount` and `totalBilled`. If they ask for a range
-that starts before 1 August 2024, start it there and say so: Chromatic has no
-usage from before then.
+counts and billed snapshots. If they ask for a range that starts before
+1 August 2024, start it there and say so: Chromatic has no usage from before
+then.
 
 ### 2. Read the totals
 
-Call `chromatic_query` with the ranges from step 1, as `{ from, to }`
-objects:
+A whole billing period needs no further query: use its `usage` from step 1.
+If a period's `usage` is null, say its usage could not be read, give no usage
+figures for it, and in a comparison report the other range alone.
+
+Query a range only when it is not a whole period: the same stretch of the
+previous period in a comparison, the last 30 days when there are no periods,
+or a range the user names. Call `chromatic_query` with this document, and the
+range as a `{ from, to }` object in `range`:
 
 ```graphql
-query UsageCompared(
-  $projectId: ID!
-  $current: UsageRangeInput!
-  $previous: UsageRangeInput!
-) {
+query UsageInRange($projectId: ID!, $range: UsageRangeInput!) {
   project(id: $projectId) {
     account {
-      usage(range: $current) {
+      usage(range: $range) {
         from
         to
         buildCount
         skippedBuildCount
         totalBilled
-      }
-      previous: usage(range: $previous) {
-        from
-        to
-        buildCount
-        skippedBuildCount
-        totalBilled
+        capturedCount
+        turboCopiedCount
+        capturedBilled
+        turboCopiedBilled
+        visualBilled
+        accessibilityBilled
+        webBilled
+        mobileBilled
       }
     }
   }
 }
 ```
 
-The API allows one alias per query, so keep `previous` as the only one. When
-a range is split into pieces, query the extra pieces in further calls. For
-one period alone, drop `$previous` and the `previous` field.
+Query each range, and each piece of a split range, in its own call.
 
 `totalBilled` is the billed snapshots, with TurboSnap's discount already
 applied. `buildCount` is the builds billed; `skippedBuildCount` is the builds
@@ -187,6 +209,17 @@ the two parts add up exactly to the whole change, `B1 × S1 - B0 × S0`, and
 neither depends on which is counted first. Name the bigger part as the main
 cause.
 
+Then split billed snapshots per build by kind. Each pair below makes up
+`totalBilled`; divide each field by `buildCount` to compare the two ranges:
+
+- **TurboSnap:** `capturedBilled` for snapshots Chromatic captured, and
+  `turboCopiedBilled` for snapshots TurboSnap copied instead. The share of
+  snapshots copied is `turboCopiedCount / (capturedCount + turboCopiedCount)`.
+- **Test type:** `visualBilled` and `accessibilityBilled`.
+- **Platform:** `webBilled` and `mobileBilled`.
+
+In each pair, name the side whose billed snapshots per build changed most.
+
 These are the whole account's numbers, every project in it. If step 1 listed
 more than one project, say so, and say that the API cannot split the
 account's usage by project, so the change may not be in this one.
@@ -194,8 +227,9 @@ account's usage by project, so the change may not be in this one.
 ### 3. Report and hand off
 
 For one period alone, give its billed snapshots, builds billed and skipped
-builds, with its dates, and say when it is partial. Then add the suspension
-check and the note about the invoice below.
+builds, with its dates, and say when it is partial. Give the share of
+snapshots copied by TurboSnap and the billed snapshots of each kind. Then add
+the plan figures, the suspension check and the note about the invoice below.
 
 For a comparison, lead with one sentence: the change in billed snapshots, and
 its main cause. Then show:
@@ -206,17 +240,35 @@ its main cause. Then show:
 | Builds billed | | | |
 | Skipped builds | | | |
 | Billed snapshots per build | | | |
+| Captured, per build | | | |
+| Copied by TurboSnap, per build | | | |
+| Visual, per build | | | |
+| Accessibility, per build | | | |
+| Web, per build | | | |
+| Mobile, per build | | | |
+| Share of snapshots copied by TurboSnap | | | |
 
 Give the dates of both ranges, and say when the current one is partial. Round
 snapshots to whole numbers.
 
-When snapshots per build changed, say that the API cannot yet tell why. It
-could be new stories, more modes or browsers, TurboSnap copying more or fewer
-tests, a different mix of branch builds, or another project in the account.
-Do not pick one from the user's guess. Say what else the API cannot tell yet:
-how much TurboSnap saved, how often it bailed and why, and how the snapshots
-split between visual, accessibility and mobile. Do not infer them from other
+The API cannot tell which stories, modes or browsers changed, whether the mix
+of branch builds changed, or how often TurboSnap bailed or why. Say so when it
+matters, and do not pick one from the user's guess or infer it from other
 numbers.
+
+Give the plan figures of each period from step 1. In a comparison, give them
+for each whole period, not for the stretch compared, and say so. With no
+billing periods, there are none to give.
+
+- `includedSnapshots` is the snapshots the plan includes. Null means
+  Chromatic does not know them: say so, and do not call it zero or
+  unlimited.
+- `overageBilledSnapshots` is the billed snapshots over the included ones,
+  and `overageCost` what they cost, as `amount` in `currency`. For the
+  period in progress, both are so far.
+
+Included snapshots and overage count every account on the subscription,
+while `usage` counts this account only. Say so whenever you give both.
 
 When usage went down, or for one period alone, check whether Chromatic stopped
 taking snapshots before calling it a saving. A suspended account takes none.
@@ -228,10 +280,7 @@ link `billingUrl`. `suspensionReason` shows only whether the account is
 suspended now, not whether it was earlier in the period.
 
 These figures are usage, not the invoice. Link `billingUrl` for the invoice,
-and say that it can differ from `totalBilled`: the plan includes some
-snapshots, overage above them may be capped, and a subscription shared with
-other accounts is billed for all of them, while these figures cover this
-account only.
+which can differ slightly from them.
 
 If the user wants to know which stories, modes or browsers cost the most, or
 to bring usage down, follow the `reduce-snapshot-usage` skill next. It shows
