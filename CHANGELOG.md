@@ -3,6 +3,12 @@
 All notable changes to the Chromatic plugins. Versions follow semver; the
 version in `.claude-plugin/plugin.json` is the one installed users see.
 
+## 0.12.2
+
+### Patch Changes
+
+- 8de98d3: `reduce-accessibility-violations` declares the tests cursor as `ID`, as the schema does, so `chromatic_query` no longer refuses the query that pages through a branch's tests.
+
 ## 0.12.1
 
 ### Patch Changes
