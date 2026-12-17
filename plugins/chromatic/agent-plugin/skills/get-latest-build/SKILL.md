@@ -24,6 +24,13 @@ two if the branch has no build or its latest build was skipped.
    `isSuperseded` is true, say a newer build exists. If the build is still in
    progress, say so rather than reading results into it.
 
+   Step 3 leaves out local builds from the Visual Tests addon, so if this
+   build reads `isSuperseded` true, the build that replaced it may be a local
+   one. Call `chromatic_get_latest_build` again with the same filters and
+   `localBuilds` set to `include`, and report the build it returns. If that is
+   the same build, nothing newer can be reviewed yet: say so and give this
+   build's `webUrl`.
+
    If the status is `SKIPPED`, do not give its `webUrl`: Chromatic leaves
    skipped builds out of its build lists, so the link leads nowhere useful.
    Say it was skipped and tested nothing, then call
