@@ -163,7 +163,7 @@ Then branch on `__typename`:
   never measured on it. Tell them apart before saying anything: run
 
   ```graphql
-  query BranchTestKinds($projectId: ID!, $branch: String!, $after: String) {
+  query BranchTestKinds($projectId: ID!, $branch: String!, $after: ID) {
     project(id: $projectId) {
       lastBuild(
         branches: [$branch]
