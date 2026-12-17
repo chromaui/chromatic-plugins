@@ -1,26 +1,29 @@
 ---
 name: get-latest-build
-description: Reports the latest Chromatic build for this repository's project, on the current branch unless another is named. Use when the user asks what Chromatic thinks of their branch, whether the build passed or is still running, for the build id the accessibility tools need, or right after a push to see whether Chromatic has built the new commit.
+description: Reports the latest Chromatic build for this repository's project, on the current branch unless another branch or a pull request is named. Use when the user asks what Chromatic thinks of their branch or pull request, whether the build passed or is still running, for the build id the accessibility tools need, or right after a push to see whether Chromatic has built the new commit.
 ---
 
 # Latest Chromatic build
 
-Answer "what is the state of my branch on Chromatic?" with one tool call,
-two if the branch has no build or its latest build was skipped.
+Answer "what is the state of my branch or pull request on Chromatic?" in as few
+tool calls as it takes, usually one.
 
 ## Steps
 
 1. Get the project id from `chromatic.config.json` at the repository root. If
    the file is missing or has no `projectId`, follow the `connect-project`
    skill first, then return here.
-2. Pick the branch: the one the user named when invoking this skill, otherwise
-   the output of `git branch --show-current`.
+2. If the user named a pull request or merge request, by number or by link,
+   follow [From a pull request](#from-a-pull-request) and go on from step 5.
+   Otherwise pick the branch: the one the user named when invoking this skill,
+   otherwise the output of `git branch --show-current`.
 3. Call `chromatic_get_latest_build` with `projectId` and `branches` set to
    `[<branch>]`.
 4. If no build matches, call again without `branches`, say plainly that the
    branch has no build yet, and report the project's latest build instead.
 5. Report the build number, status, result, the branch and commit it was built
-   from, the change and awaiting-review counts, and `webUrl`. If
+   from, the change and awaiting-review counts, and `webUrl`. A build that has
+   not started yet has no `webUrl`: say it is still starting. If
    `isSuperseded` is true, say a newer build exists. If the build is still in
    progress, say so rather than reading results into it.
 
@@ -39,6 +42,71 @@ two if the branch has no build or its latest build was skipped.
    wait for it. Call `chromatic_wait_for_build` with the branch and the pushed
    commit, and call again while its answer says to. Then report the build it
    returns, or what it says, and do what its answer says next.
+
+## From a pull request
+
+Run this with `chromatic_query`. `number` is the number in the pull request's
+URL. On GitLab it is the merge request's IID.
+
+```graphql
+query PullRequestBuild($projectId: ID!, $number: Int!) {
+  project(id: $projectId) {
+    lastBuildForPullRequest(number: $number) {
+      id
+      number
+      status
+      branch
+      commit
+      isSuperseded
+      ... on StartedBuild {
+        webUrl
+      }
+      ... on CompletedBuild {
+        webUrl
+        result
+        changeCount: testCount(results: [CHANGED, ADDED])
+        pendingCount: testCount(statuses: [PENDING], reviewable: true)
+      }
+    }
+  }
+}
+```
+
+`chromatic_query` allows one alias per query besides count names such as
+`pendingCount`. `changeCount` is that one alias, so do not add another.
+
+It never returns a `SKIPPED` build. For a pull request from a fork in another
+account, it finds builds whose `branch` reads `owner:branch`.
+
+Null means one of these:
+
+- The pull request does not exist.
+- It has no build, or only `SKIPPED` builds.
+- It comes from a fork that was deleted, that Chromatic cannot read, or that is
+  in the same account as this repository.
+- The project is on Azure DevOps or is not linked to a repository. Then it is
+  always null.
+
+Say that plainly, and do not report a build from another branch as this pull
+request's. If the pull request comes from this repository, not a fork, and you
+know its branch, go back to step 3 with that branch, and skip step 4 if
+nothing matches. Never do this for a fork: its branch name can match a
+different branch here.
+
+An error saying Chromatic could not get an answer from the git provider means
+just that. It does not mean the pull request is missing. Say so and suggest
+trying again later. If the pull request comes from this repository, not a
+fork, you can go back to step 3 with its branch meanwhile, skipping step 4.
+
+A `RATE_LIMITED` error means too many pull request lookups in the last minute.
+Do not retry in a loop. For a pull request from this repository, go back to
+step 3 with its branch, skipping step 4. For a fork, wait a minute and ask
+once more, or tell the person to try again shortly.
+
+In step 6, compare against the pull request's head commit, not `HEAD`, unless
+its branch is checked out.
+
+## Reading the result
 
 Explain the status in one sentence, with what to do next, from
 [references/build-states.md](references/build-states.md).
