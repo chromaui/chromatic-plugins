@@ -5,8 +5,8 @@ interface:
   default_prompt: "Fix the accessibility violations Chromatic found on this branch."
 
 policy:
-  # Safe to trigger implicitly: build reads are read-only, and fixes land only
-  # in the working tree.
+  # Safe to trigger implicitly: build reads are read-only, and a fix is
+  # pushed only when the person asks for the push or says yes to it.
   allow_implicit_invocation: true
 
 dependencies:

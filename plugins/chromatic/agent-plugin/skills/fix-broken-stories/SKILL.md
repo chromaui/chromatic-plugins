@@ -117,7 +117,7 @@ the fix from this report without reading the transcript.
 ### 6. Verify
 
 The fix is confirmed only by a new build. Offer the `run-build` skill for
-the fixed stories, or push and call `chromatic_wait_for_build` with the
+the fixed stories, or, once the person says yes to a push, push and call `chromatic_wait_for_build` with the
 branch and the pushed commit, and call again while its answer says to. If it
 says to stop, tell the person what it says and stop. When it returns the
 finished build, finish this step first, even if its answer points to another
